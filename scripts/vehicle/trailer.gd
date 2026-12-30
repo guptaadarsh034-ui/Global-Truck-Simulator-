@@ -1,17 +1,13 @@
 class_name PhaseOneTrailer
 extends VehicleBody3D
-
 signal coupling_changed(attached: bool)
-
+signal impact_received(impulse: float)
 @export var landing_gear_speed: float = 1.2
 @export var landing_gear_lower_height: float = 0.0
 @export var landing_gear_raised_height: float = 1.25
-
-@onready var visual_root: Node3D = $VisualRoot
 @onready var kingpin_area: Area3D = $KingpinArea
 @onready var landing_gear_left: Node3D = $VisualRoot/LandingGearLeft
 @onready var landing_gear_right: Node3D = $VisualRoot/LandingGearRight
-
 var attached_truck: PhaseOneTruck
 var hitch_joint: ConeTwistJoint3D
 var landing_gear_raised: bool = false
@@ -19,20 +15,29 @@ var _gear_height: float = 0.0
 
 func _ready() -> void:
     add_to_group("active_trailer")
+    kingpin_area.add_to_group("trailer_kingpin")
     mass = 6500.0
     center_of_mass = Vector3(0.0, -0.45, 0.0)
+    contact_monitor = true
+    max_contacts_reported = 8
     _gear_height = landing_gear_lower_height
-    _set_landing_gear_visuals()
 
 func _process(delta: float) -> void:
     var target: float = landing_gear_raised_height if landing_gear_raised else landing_gear_lower_height
     _gear_height = move_toward(_gear_height, target, landing_gear_speed * delta)
-    _set_landing_gear_visuals()
+    landing_gear_left.position.y = _gear_height
+    landing_gear_right.position.y = _gear_height
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+    for index: int in range(state.get_contact_count()):
+        var impulse: float = state.get_contact_impulse(index).length()
+        if impulse > 1500.0:
+            impact_received.emit(impulse)
 
 func attach_to_truck(truck: PhaseOneTruck) -> void:
     if attached_truck != null or truck == null:
         return
-    if global_position.distance_to(truck.global_position) > 7.0:
+    if global_position.distance_to(truck.global_position) > 10.0:
         return
     attached_truck = truck
     landing_gear_raised = true
@@ -56,9 +61,3 @@ func detach_from_truck() -> void:
     attached_truck = null
     landing_gear_raised = false
     coupling_changed.emit(false)
-
-func _set_landing_gear_visuals() -> void:
-    if is_instance_valid(landing_gear_left):
-        landing_gear_left.position.y = _gear_height
-    if is_instance_valid(landing_gear_right):
-        landing_gear_right.position.y = _gear_height
