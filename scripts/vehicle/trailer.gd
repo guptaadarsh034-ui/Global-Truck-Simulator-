@@ -24,7 +24,7 @@ func _ready() -> void:
     max_contacts_reported = 8
     _gear_height = landing_gear_lower_height
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
     var target: float = landing_gear_raised_height if landing_gear_raised else landing_gear_lower_height
     _gear_height = move_toward(_gear_height, target, landing_gear_speed * delta)
     landing_gear_left.position.y = _gear_height
