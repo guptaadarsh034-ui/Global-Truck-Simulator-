@@ -1,32 +1,30 @@
-[gd_scene load_steps=5 format=3]
-
+[gd_scene load_steps=6 format=3]
 [ext_resource type="Script" path="res://scripts/world/world_manager.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/gameplay/job_manager.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/truck.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/trailer.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5"]
-
+[sub_resource type="Environment" id="WorldEnvironmentResource"]
+background_mode = 1
+background_color = Color(0.42, 0.62, 0.82, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.76, 0.82, 1)
+tonemap_mode = 2
 [node name="Main" type="Node3D"]
-
 [node name="Truck" parent="." instance=ExtResource("3")]
 position = Vector3(0, 3, -30)
-
 [node name="WorldManager" type="Node3D" parent="."]
 script = ExtResource("1")
 truck_path = NodePath("../Truck")
-
 [node name="JobManager" type="Node" parent="."]
 script = ExtResource("2")
 world_manager_path = NodePath("../WorldManager")
 trailer_scene = ExtResource("4")
-
 [node name="HUD" parent="." instance=ExtResource("5")]
 truck_path = NodePath("../Truck")
 job_manager_path = NodePath("../JobManager")
-
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.9, -0.5, 0.0)
 shadow_enabled = true
-
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment")
+environment = SubResource("WorldEnvironmentResource")
