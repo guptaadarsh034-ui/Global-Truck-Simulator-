@@ -1,0 +1,61 @@
+name: Android APK
+
+on:
+  push:
+    branches:
+      - himalayan-android-apk
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Validate and export Android APK
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+    env:
+      GODOT_VERSION: "4.3"
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Prepare Godot export templates
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates"
+          mkdir -p "$HOME/.config"
+          if [ -d /root/.config/godot ] && [ "$HOME/.config/godot" != "/root/.config/godot" ]; then
+            cp -a /root/.config/godot "$HOME/.config/godot"
+          fi
+          cp -a "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          echo "Godot version:"
+          godot --version
+          echo "Java version:"
+          java -version
+          echo "Android SDK:"
+          echo "${ANDROID_HOME:-not set}"
+
+      - name: Import and validate project
+        shell: bash
+        run: |
+          godot --headless --editor --path . --quit
+
+      - name: Export ARM64 debug APK
+        shell: bash
+        run: |
+          mkdir -p build/android
+          godot --headless --path . --export-debug "Android" "build/android/Global-Truck-Simulator-Himalayan.apk"
+          test -s "build/android/Global-Truck-Simulator-Himalayan.apk"
+          ls -lh build/android
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Global-Truck-Simulator-Himalayan-Android
+          path: build/android/Global-Truck-Simulator-Himalayan.apk
+          if-no-files-found: error
+          retention-days: 14
