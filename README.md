@@ -37,6 +37,10 @@ The repository's `project.godot` selects the Mobile renderer, enables touch-from
 | C | Cab / exterior camera |
 | T | Uncouple trailer |
 
+## Android touch controls
+
+The runtime HUD creates independent multi-touch controls for throttle, brake, left/right steering, gear up/down, D/N/R selector, transmission mode, camera, and trailer uncoupling. The STEER control cycles through arrow steering, accelerometer tilt steering, and a drag steering zone. Dragging the upper half of the screen rotates the exterior camera. Desktop mouse emulation is enabled in project settings.
+
 ## Planned Phase 1 scene layout
 
 - `scenes/vehicles/truck.tscn`: VehicleBody3D, collision, VisualRoot, six VehicleWheel3D nodes, hitch area, cab and orbit cameras.
