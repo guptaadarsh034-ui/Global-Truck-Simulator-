@@ -149,7 +149,11 @@ func _build_touch_controls() -> void:
     _add_button("R", &"reverse", Vector2(viewport_size.x - 430.0, viewport_size.y - 94.0), Vector2(54.0, 54.0))
     _add_button("AUTO", &"toggle_transmission", Vector2(viewport_size.x - 280.0, 24.0), Vector2(76.0, 58.0))
     _add_button("CAM", &"toggle_camera", Vector2(viewport_size.x - 104.0, 24.0), Vector2(72.0, 58.0))
-    _add_button("HITCH", &"uncouple_trailer", Vector2(viewport_size.x - 190.0, 24.0), Vector2(76.0, 58.0))\n    _add_button("DIFF", &"toggle_diff_lock", Vector2(viewport_size.x - 370.0, 24.0), Vector2(76.0, 58.0))\n    _add_button("BEAM", &"toggle_high_beam", Vector2(viewport_size.x - 460.0, 24.0), Vector2(76.0, 58.0))\n    _add_button("LEFT SIG", &"signal_left", Vector2(24.0, 24.0), Vector2(84.0, 52.0))\n    _add_button("RIGHT SIG", &"signal_right", Vector2(116.0, 24.0), Vector2(84.0, 52.0))
+    _add_button("HITCH", &"uncouple_trailer", Vector2(viewport_size.x - 190.0, 24.0), Vector2(76.0, 58.0))
+    _add_button("DIFF", &"toggle_diff_lock", Vector2(viewport_size.x - 370.0, 24.0), Vector2(76.0, 58.0))
+    _add_button("BEAM", &"toggle_high_beam", Vector2(viewport_size.x - 460.0, 24.0), Vector2(76.0, 58.0))
+    _add_button("LEFT SIG", &"signal_left", Vector2(24.0, 24.0), Vector2(84.0, 52.0))
+    _add_button("RIGHT SIG", &"signal_right", Vector2(116.0, 24.0), Vector2(84.0, 52.0))
     _add_mode_button(viewport_size)
 
 func _add_button(caption: String, action: StringName, button_position: Vector2, button_size: Vector2, analog: bool = false) -> TouchActionButton:
