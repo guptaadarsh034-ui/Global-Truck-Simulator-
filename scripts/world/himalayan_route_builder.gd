@@ -107,7 +107,7 @@ func _build_pines() -> void:
     trunk_mesh.top_radius = 0.13
     trunk_mesh.bottom_radius = 0.21
     trunk_mesh.height = 2.1
-    var canopy_mesh := ConeMesh.new()
+    var canopy_mesh := CylinderMesh.new()
     canopy_mesh.bottom_radius = 1.35
     canopy_mesh.top_radius = 0.0
     canopy_mesh.height = 5.0
@@ -124,7 +124,7 @@ func _build_pines() -> void:
     _add_multimesh(canopy_mesh, _pine_material, canopy_transforms, "InstancedPineCanopies")
 
 func _build_grass() -> void:
-    var grass_mesh := ConeMesh.new()
+    var grass_mesh := CylinderMesh.new()
     grass_mesh.bottom_radius = 0.13
     grass_mesh.top_radius = 0.0
     grass_mesh.height = 0.65
@@ -161,7 +161,7 @@ func _build_snow_peaks() -> void:
         var z := -route_length * 0.5 - 115.0 - _rng.randf_range(0.0, 80.0)
         var height := _rng.randf_range(65.0, 105.0)
         var radius := _rng.randf_range(30.0, 48.0)
-        var mountain_mesh := ConeMesh.new()
+        var mountain_mesh := CylinderMesh.new()
         mountain_mesh.bottom_radius = radius
         mountain_mesh.top_radius = 0.0
         mountain_mesh.height = height
@@ -172,7 +172,7 @@ func _build_snow_peaks() -> void:
         mountain.material_override = _rock_light_material
         mountain.position = Vector3(x, height * 0.5 - 5.0, z)
         add_child(mountain)
-        var snow_mesh := ConeMesh.new()
+        var snow_mesh := CylinderMesh.new()
         snow_mesh.bottom_radius = radius * 0.43
         snow_mesh.top_radius = 0.0
         snow_mesh.height = height * 0.36
