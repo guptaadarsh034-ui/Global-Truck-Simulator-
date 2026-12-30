@@ -1,0 +1,68 @@
+class_name PhaseOneJobManager
+extends Node
+
+signal job_started(route_text: String)
+signal job_finished(payout: int, damage_percent: float)
+signal cash_changed(cash: int)
+signal trailer_changed(attached: bool)
+
+@export var world_manager_path: NodePath
+@export var trailer_scene: PackedScene
+@export var starting_cash: int = 25000
+@export var base_rate_per_km: float = 95.0
+
+var cash: int
+var active_job: bool = false
+var spawned_trailer: PhaseOneTrailer
+var _truck: PhaseOneTruck
+var _destination: String = "Depot B"
+
+func _ready() -> void:
+    cash = starting_cash
+    var world: PhaseOneWorldManager = get_node_or_null(world_manager_path) as PhaseOneWorldManager
+    if world == null:
+        push_error("JobManager: world_manager_path is not assigned.")
+        return
+    world.depot_entered.connect(_on_depot_entered)
+
+func _on_depot_entered(depot_id: String, truck: PhaseOneTruck) -> void:
+    _truck = truck
+    if not active_job and depot_id == "Depot A":
+        _start_delivery()
+    elif active_job and depot_id == _destination:
+        _finish_delivery()
+
+func _start_delivery() -> void:
+    if trailer_scene == null or not is_instance_valid(_truck):
+        push_error("JobManager: assign trailer_scene and a valid truck.")
+        return
+    spawned_trailer = trailer_scene.instantiate() as PhaseOneTrailer
+    if spawned_trailer == null:
+        push_error("JobManager: trailer_scene root must use trailer.gd.")
+        return
+    get_tree().current_scene.add_child(spawned_trailer)
+    spawned_trailer.global_position = _truck.global_position + _truck.global_basis * Vector3(0.0, 0.0, 10.0)
+    spawned_trailer.global_rotation = _truck.global_rotation
+    active_job = true
+    _truck.cargo_damage_percent = 0.0
+    _truck.impact_received.connect(_on_cargo_impact)
+    job_started.emit("Depot A → Depot B")
+    trailer_changed.emit(true)
+
+func _finish_delivery() -> void:
+    if not active_job or not is_instance_valid(_truck):
+        return
+    var damage: float = _truck.cargo_damage_percent
+    var payout: int = maxi(0, int(round(65000.0 - damage * 420.0)))
+    cash += payout
+    active_job = false
+    if is_instance_valid(spawned_trailer):
+        spawned_trailer.detach_from_truck()
+        spawned_trailer.queue_free()
+    _truck.impact_received.disconnect(_on_cargo_impact)
+    job_finished.emit(payout, damage)
+    cash_changed.emit(cash)
+    trailer_changed.emit(false)
+
+func _on_cargo_impact(_damage_percent: float) -> void:
+    pass
