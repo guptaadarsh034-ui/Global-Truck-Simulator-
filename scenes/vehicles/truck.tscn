@@ -218,7 +218,7 @@ max_distance = 45.0
 position = Vector3(0, 0.8, 2.8)
 max_distance = 22.0
 
-[node name="CabReflectionProbe" type="ReflectionProbe3D" parent="."]
+[node name="CabReflectionProbe" type="ReflectionProbe" parent="."]
 position = Vector3(0, 1.7, 0)
 size = Vector3(12, 6, 16)
 update_mode = 0
