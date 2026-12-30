@@ -24,7 +24,7 @@ var _reverse_left: OmniLight3D
 var _reverse_right: OmniLight3D
 var _indicator_left: OmniLight3D
 var _indicator_right: OmniLight3D
-var _high_beam_enabled: bool = false
+var _exhaust: GPUParticles3D\nvar _high_beam_enabled: bool = false
 var _blink_clock: float = 0.0
 
 func _ready() -> void:
@@ -44,7 +44,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
     if _truck == null:
         return
-    _blink_clock += delta
+    _blink_clock += delta\n    if _exhaust != null:\n        _exhaust.amount_ratio = clampf(0.25 + _truck._throttle * 0.75, 0.0, 1.0)
     if Input.is_action_just_pressed("toggle_high_beam"):
         _high_beam_enabled = not _high_beam_enabled
         _set_headlights(true)
