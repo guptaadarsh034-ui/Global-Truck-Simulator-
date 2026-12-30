@@ -187,6 +187,71 @@ func _build_chunk_from_payload(key: Vector2i, payload: Dictionary) -> Node3D:
         _add_highway_segment(chunk, visual_root)
     return chunk
 
+func _add_roadside_multimeshes(visual_root: Node3D) -> void:
+    var guardrail_mesh := BoxMesh.new()
+    guardrail_mesh.size = Vector3(0.22, 0.72, chunk_size)
+    var guardrails := MultiMesh.new()
+    guardrails.transform_format = MultiMesh.TRANSFORM_3D
+    guardrails.mesh = guardrail_mesh
+    guardrails.instance_count = 2
+    guardrails.set_instance_transform(0, Transform3D(Basis.IDENTITY, Vector3(-road_half_width - 1.1, 0.85, chunk_size * 0.5)))
+    guardrails.set_instance_transform(1, Transform3D(Basis.IDENTITY, Vector3(road_half_width + 1.1, 0.85, chunk_size * 0.5)))
+    var guardrail_instance := MultiMeshInstance3D.new()
+    guardrail_instance.name = "BatchedGuardrails"
+    guardrail_instance.multimesh = guardrails
+    guardrail_instance.visibility_range_end = 230.0
+    visual_root.add_child(guardrail_instance)
+
+    var trunk_mesh := CylinderMesh.new()
+    trunk_mesh.top_radius = 0.18
+    trunk_mesh.bottom_radius = 0.28
+    trunk_mesh.height = 3.2
+    var trunks := MultiMesh.new()
+    trunks.transform_format = MultiMesh.TRANSFORM_3D
+    trunks.mesh = trunk_mesh
+    trunks.instance_count = 8
+    var canopy_mesh := SphereMesh.new()
+    canopy_mesh.radius = 1.8
+    canopy_mesh.height = 3.2
+    var canopies := MultiMesh.new()
+    canopies.transform_format = MultiMesh.TRANSFORM_3D
+    canopies.mesh = canopy_mesh
+    canopies.instance_count = 8
+    for index: int in range(8):
+        var side: float = -1.0 if index % 2 == 0 else 1.0
+        var route_z: float = float(index / 2) * 62.0 + 18.0
+        var tree_position := Vector3(side * (road_half_width + 8.0), 1.6, route_z)
+        trunks.set_instance_transform(index, Transform3D(Basis.IDENTITY, tree_position))
+        canopies.set_instance_transform(index, Transform3D(Basis.IDENTITY, tree_position + Vector3(0.0, 2.1, 0.0)))
+    var trunk_instance := MultiMeshInstance3D.new()
+    trunk_instance.name = "BatchedTreeTrunks"
+    trunk_instance.multimesh = trunks
+    trunk_instance.visibility_range_end = 230.0
+    visual_root.add_child(trunk_instance)
+    var canopy_instance := MultiMeshInstance3D.new()
+    canopy_instance.name = "BatchedTreeCanopies"
+    canopy_instance.multimesh = canopies
+    canopy_instance.visibility_range_end = 230.0
+    visual_root.add_child(canopy_instance)
+
+    var lamp_mesh := CylinderMesh.new()
+    lamp_mesh.top_radius = 0.07
+    lamp_mesh.bottom_radius = 0.11
+    lamp_mesh.height = 5.0
+    var lamps := MultiMesh.new()
+    lamps.transform_format = MultiMesh.TRANSFORM_3D
+    lamps.mesh = lamp_mesh
+    lamps.instance_count = 4
+    for index: int in range(4):
+        var side: float = -1.0 if index % 2 == 0 else 1.0
+        var lamp_z: float = float(index / 2) * 125.0 + 35.0
+        lamps.set_instance_transform(index, Transform3D(Basis.IDENTITY, Vector3(side * (road_half_width + 4.5), 2.5, lamp_z)))
+    var lamp_instance := MultiMeshInstance3D.new()
+    lamp_instance.name = "BatchedStreetlamps"
+    lamp_instance.multimesh = lamps
+    lamp_instance.visibility_range_end = 230.0
+    visual_root.add_child(lamp_instance)
+
 func _add_highway_segment(chunk: Node3D, visual_root: Node3D) -> void:
     var road_mesh := BoxMesh.new()
     road_mesh.size = Vector3(road_half_width * 2.0, 0.24, chunk_size + 0.5)
