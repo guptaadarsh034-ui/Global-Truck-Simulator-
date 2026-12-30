@@ -82,9 +82,11 @@ func _build_chunk(key: Vector2i) -> Node3D:
     heights.resize(side * side)
     var vertices := PackedVector3Array()
     var colors := PackedColorArray()
+    var normals := PackedVector3Array()
     var indices := PackedInt32Array()
     vertices.resize(side * side)
     colors.resize(side * side)
+    normals.resize(side * side)
 
     for z: int in range(side):
         for x: int in range(side):
@@ -96,6 +98,11 @@ func _build_chunk(key: Vector2i) -> Node3D:
             vertices[index] = Vector3(float(x) * step, h, float(z) * step)
             var shade: float = clampf((h + terrain_amplitude) / (terrain_amplitude * 2.0), 0.0, 1.0)
             colors[index] = Color(0.13 + shade * 0.08, 0.25 + shade * 0.12, 0.10 + shade * 0.04)
+            var left_height: float = _height_at(world_x - step, world_z)
+            var right_height: float = _height_at(world_x + step, world_z)
+            var near_height: float = _height_at(world_x, world_z - step)
+            var far_height: float = _height_at(world_x, world_z + step)
+            normals[index] = Vector3(left_height - right_height, step * 2.0, near_height - far_height).normalized()
 
     for z: int in range(grid_resolution):
         for x: int in range(grid_resolution):
@@ -109,6 +116,7 @@ func _build_chunk(key: Vector2i) -> Node3D:
     arrays.resize(Mesh.ARRAY_MAX)
     arrays[Mesh.ARRAY_VERTEX] = vertices
     arrays[Mesh.ARRAY_COLOR] = colors
+    arrays[Mesh.ARRAY_NORMAL] = normals
     arrays[Mesh.ARRAY_INDEX] = indices
     var terrain_mesh := ArrayMesh.new()
     terrain_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
