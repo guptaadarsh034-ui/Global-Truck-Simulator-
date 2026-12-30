@@ -190,8 +190,8 @@ func _cycle_steering_mode() -> void:
     if _steering_mode == 2 and _steering_pad == null:
         var viewport_size: Vector2 = get_viewport().get_visible_rect().size
         _steering_pad = TouchSteeringZone.new()
-        _steering_pad.position = Vector2(28.0, viewport_size.y - 218.0)
-        _steering_pad.size = Vector2(190.0, 190.0)
+        _steering_pad.position = Vector2(30.0, viewport_size.y - 170.0)
+        _steering_pad.size = Vector2(170.0, 140.0)
         _touch_root.add_child(_steering_pad)
 
 func _on_telemetry(speed_kmh: float, rpm: float, gear_text: String) -> void:
