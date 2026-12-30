@@ -1,0 +1,116 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/truck.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="TruckCollision"]
+size = Vector3(2.7, 3.2, 7.0)
+
+[sub_resource type="BoxMesh" id="CabMesh"]
+size = Vector3(2.7, 3.2, 3.2)
+
+[sub_resource type="BoxMesh" id="ChassisMesh"]
+size = Vector3(2.5, 0.65, 6.8)
+
+[node name="Truck" type="VehicleBody3D"]
+mass = 12500.0
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.55, 0.0)
+shape = SubResource("TruckCollision")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="Chassis" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 0.9, 0.0)
+mesh = SubResource("ChassisMesh")
+
+[node name="Cab" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 2.25, 1.65)
+mesh = SubResource("CabMesh")
+
+[node name="FrontLeftWheel" type="VehicleWheel3D" parent="."]
+position = Vector3(-1.25, 0.75, -2.45)
+wheel_radius = 0.52
+wheel_rest_length = 0.32
+suspension_travel = 0.22
+suspension_stiffness = 28.0
+suspension_max_force = 14000.0
+damping_compression = 4.5
+damping_relaxation = 5.5
+wheel_friction_slip = 4.0
+use_as_steering = true
+
+[node name="FrontRightWheel" type="VehicleWheel3D" parent="."]
+position = Vector3(1.25, 0.75, -2.45)
+wheel_radius = 0.52
+wheel_rest_length = 0.32
+suspension_travel = 0.22
+suspension_stiffness = 28.0
+suspension_max_force = 14000.0
+damping_compression = 4.5
+damping_relaxation = 5.5
+wheel_friction_slip = 4.0
+use_as_steering = true
+
+[node name="RearLeftWheelFront" type="VehicleWheel3D" parent="."]
+position = Vector3(-1.25, 0.75, 1.55)
+wheel_radius = 0.52
+wheel_rest_length = 0.30
+suspension_travel = 0.20
+suspension_stiffness = 32.0
+suspension_max_force = 16000.0
+damping_compression = 5.0
+damping_relaxation = 6.0
+wheel_friction_slip = 4.5
+use_as_traction = true
+
+[node name="RearRightWheelFront" type="VehicleWheel3D" parent="."]
+position = Vector3(1.25, 0.75, 1.55)
+wheel_radius = 0.52
+wheel_rest_length = 0.30
+suspension_travel = 0.20
+suspension_stiffness = 32.0
+suspension_max_force = 16000.0
+damping_compression = 5.0
+damping_relaxation = 6.0
+wheel_friction_slip = 4.5
+use_as_traction = true
+
+[node name="RearLeftWheelRear" type="VehicleWheel3D" parent="."]
+position = Vector3(-1.25, 0.75, 2.75)
+wheel_radius = 0.52
+wheel_rest_length = 0.30
+suspension_travel = 0.20
+suspension_stiffness = 32.0
+suspension_max_force = 16000.0
+damping_compression = 5.0
+damping_relaxation = 6.0
+wheel_friction_slip = 4.5
+use_as_traction = true
+
+[node name="RearRightWheelRear" type="VehicleWheel3D" parent="."]
+position = Vector3(1.25, 0.75, 2.75)
+wheel_radius = 0.52
+wheel_rest_length = 0.30
+suspension_travel = 0.20
+suspension_stiffness = 32.0
+suspension_max_force = 16000.0
+damping_compression = 5.0
+damping_relaxation = 6.0
+wheel_friction_slip = 4.5
+use_as_traction = true
+
+[node name="HitchArea" type="Area3D" parent="."]
+position = Vector3(0, 1.0, 3.4)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitchArea"]
+shape = SubResource("TruckCollision")
+
+[node name="CameraRig" type="Node3D" parent="."]
+position = Vector3(0, 2.0, 0.0)
+[node name="InteriorCamera" type="Camera3D" parent="CameraRig"]
+position = Vector3(0, 0.45, -0.35)
+rotation = Vector3(0, 0, 0)
+[node name="ExteriorCamera" type="Camera3D" parent="CameraRig"]
+position = Vector3(0, 4.2, 9.5)
+rotation = Vector3(-0.25, 3.14159, 0)
