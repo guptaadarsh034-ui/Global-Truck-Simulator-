@@ -1,0 +1,17 @@
+config_version=5
+
+[application]
+config/name="Global Truck Simulator"
+run/main_scene="res://scenes/main/world.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+
+[physics]
+3d/default_gravity=9.8
+3d/physics_engine="GodotPhysics3D"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
+[autoload]
+DeliveryService="*res://scripts/gameplay/delivery_manager.gd"
