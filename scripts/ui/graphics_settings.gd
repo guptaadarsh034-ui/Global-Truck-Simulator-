@@ -64,7 +64,7 @@ func apply_profile(profile_name: String) -> void:
         return
     var settings: Dictionary = PROFILES[profile_name]
     var viewport: Viewport = get_viewport()
-    viewport.scaling_3d_scale = float(settings["scale"])
+    viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR\n    viewport.scaling_3d_scale = float(settings["scale"])
     Engine.max_fps = int(settings["fps"])
     if _sun != null:
         _sun.shadow_enabled = bool(settings["shadows"])
