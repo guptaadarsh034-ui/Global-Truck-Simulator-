@@ -38,7 +38,7 @@ func _process(_delta: float) -> void:
     if center != _last_center:
         _update_streaming(false)
 
-func _update_streaming(force: bool) -> void:
+func refresh_streaming() -> void:\n    _update_streaming(true)\n\nfunc _update_streaming(force: bool) -> void:
     var center := Vector2i(floori(_truck.global_position.x / chunk_size), floori(_truck.global_position.z / chunk_size))
     if not force and center == _last_center:
         return
