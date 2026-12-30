@@ -12,6 +12,7 @@ signal depot_entered(depot_id: String, truck: PhaseOneTruck)
 var _noise: FastNoiseLite = FastNoiseLite.new()
 var _chunks: Dictionary = {}
 var _truck: PhaseOneTruck
+var _arrow_root: Node3D
 var _last_center: Vector2i = Vector2i(999999, 999999)
 
 func _ready() -> void:
@@ -145,11 +146,17 @@ func _on_depot_body_entered(body: Node3D, depot_id: String) -> void:
     if body is PhaseOneTruck:
         depot_entered.emit(depot_id, body as PhaseOneTruck)
 
+func set_compass_target(depot_id: String) -> void:
+    if not is_instance_valid(_arrow_root):
+        return
+    var target_z: float = -depot_spacing * 0.5 if depot_id == "Depot A" else depot_spacing * 0.5
+    _arrow_root.look_at(Vector3(0.0, _arrow_root.global_position.y, target_z), Vector3.UP)
+
 func _create_compass_arrow() -> void:
-    var arrow_root: Node3D = Node3D.new()
-    arrow_root.name = "RouteCompass3D"
-    arrow_root.position = Vector3(0.0, 5.5, 0.0)
-    _truck.add_child(arrow_root)
+    _arrow_root = Node3D.new()
+    _arrow_root.name = "RouteCompass3D"
+    _arrow_root.position = Vector3(0.0, 5.5, 0.0)
+    _truck.add_child(_arrow_root)
     var arrow: MeshInstance3D = MeshInstance3D.new()
     var cone: CylinderMesh = CylinderMesh.new()
     cone.top_radius = 0.0
@@ -162,5 +169,5 @@ func _create_compass_arrow() -> void:
     mat.emission_enabled = true
     mat.emission = Color(0.8, 0.35, 0.02)
     arrow.material_override = mat
-    arrow_root.add_child(arrow)
-    arrow_root.look_at(Vector3(0.0, 5.5, depot_spacing * 0.5), Vector3.UP)
+    _arrow_root.add_child(arrow)
+    set_compass_target("Depot A")
