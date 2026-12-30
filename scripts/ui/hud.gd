@@ -24,6 +24,7 @@ class TouchActionButton extends Control:
     var action_name: StringName
     var caption: String
     var held: bool = false
+    var analog: bool = false
 
     func _ready() -> void:
         mouse_filter = Control.MOUSE_FILTER_STOP
@@ -35,21 +36,33 @@ class TouchActionButton extends Control:
             held = touch.pressed
             if action_name != &"":
                 if held:
-                    Input.action_press(action_name)
+                    Input.action_press(action_name, _strength_from_global(touch.position) if analog else 1.0)
                 else:
                     Input.action_release(action_name)
             queue_redraw()
+            accept_event()
+        elif event is InputEventScreenDrag and held and analog:
+            var drag := event as InputEventScreenDrag
+            Input.action_press(action_name, _strength_from_global(drag.position))
             accept_event()
         elif event is InputEventMouseButton:
             var mouse := event as InputEventMouseButton
             held = mouse.pressed
             if action_name != &"":
                 if held:
-                    Input.action_press(action_name)
+                    Input.action_press(action_name, _strength_from_global(mouse.position) if analog else 1.0)
                 else:
                     Input.action_release(action_name)
             queue_redraw()
             accept_event()
+        elif event is InputEventMouseMotion and held and analog:
+            var motion := event as InputEventMouseMotion
+            Input.action_press(action_name, _strength_from_global(motion.position))
+            accept_event()
+
+    func _strength_from_global(global_position: Vector2) -> float:
+        var local_position: Vector2 = get_global_transform_with_canvas().affine_inverse() * global_position
+        return clampf(1.0 - local_position.y / maxf(size.y, 1.0), 0.12, 1.0)
 
     func _draw() -> void:
         var center: Vector2 = size * 0.5
@@ -127,8 +140,8 @@ func _build_touch_controls() -> void:
 
     _left_button = _add_button("LEFT", &"steer_left", Vector2(34.0, viewport_size.y - 142.0), Vector2(82.0, 82.0))
     _right_button = _add_button("RIGHT", &"steer_right", Vector2(124.0, viewport_size.y - 142.0), Vector2(82.0, 82.0))
-    _add_button("GAS", &"throttle", Vector2(viewport_size.x - 218.0, viewport_size.y - 154.0), Vector2(92.0, 92.0))
-    _add_button("BRAKE", &"brake", Vector2(viewport_size.x - 112.0, viewport_size.y - 154.0), Vector2(92.0, 92.0))
+    _add_button("GAS", &"throttle", Vector2(viewport_size.x - 218.0, viewport_size.y - 154.0), Vector2(92.0, 92.0), true)
+    _add_button("BRAKE", &"brake", Vector2(viewport_size.x - 112.0, viewport_size.y - 154.0), Vector2(92.0, 92.0), true)
     _add_button("GEAR +", &"gear_up", Vector2(viewport_size.x - 118.0, viewport_size.y - 264.0), Vector2(78.0, 64.0))
     _add_button("GEAR -", &"gear_down", Vector2(viewport_size.x - 210.0, viewport_size.y - 264.0), Vector2(78.0, 64.0))
     _add_button("D", &"drive", Vector2(viewport_size.x - 310.0, viewport_size.y - 94.0), Vector2(54.0, 54.0))
@@ -139,10 +152,11 @@ func _build_touch_controls() -> void:
     _add_button("HITCH", &"uncouple_trailer", Vector2(viewport_size.x - 190.0, 24.0), Vector2(76.0, 58.0))
     _add_mode_button(viewport_size)
 
-func _add_button(caption: String, action: StringName, button_position: Vector2, button_size: Vector2) -> TouchActionButton:
+func _add_button(caption: String, action: StringName, button_position: Vector2, button_size: Vector2, analog: bool = false) -> TouchActionButton:
     var button := TouchActionButton.new()
     button.caption = caption
     button.action_name = action
+    button.analog = analog
     button.position = button_position
     button.size = button_size
     _touch_root.add_child(button)
