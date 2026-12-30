@@ -25,7 +25,7 @@ position = Vector3(0, 1.1, -4.2)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="KingpinArea"]
 shape = SubResource("KingpinSphere")
 [node name="AxleLeftFront" type="VehicleWheel3D" parent="."]
-position = Vector3(-1.15, -0.1, 2.5)
+position = Vector3(-1.15, 0.0, 2.5)
 wheel_radius = 0.48
 wheel_rest_length = 0.28
 suspension_travel = 0.18
@@ -34,7 +34,7 @@ damping_compression = 4.5
 damping_relaxation = 5.5
 wheel_friction_slip = 3.8
 [node name="AxleRightFront" type="VehicleWheel3D" parent="."]
-position = Vector3(1.15, -0.1, 2.5)
+position = Vector3(1.15, 0.0, 2.5)
 wheel_radius = 0.48
 wheel_rest_length = 0.28
 suspension_travel = 0.18
@@ -43,7 +43,7 @@ damping_compression = 4.5
 damping_relaxation = 5.5
 wheel_friction_slip = 3.8
 [node name="AxleLeftRear" type="VehicleWheel3D" parent="."]
-position = Vector3(-1.15, -0.1, 3.8)
+position = Vector3(-1.15, 0.0, 3.8)
 wheel_radius = 0.48
 wheel_rest_length = 0.28
 suspension_travel = 0.18
@@ -52,7 +52,7 @@ damping_compression = 4.5
 damping_relaxation = 5.5
 wheel_friction_slip = 3.8
 [node name="AxleRightRear" type="VehicleWheel3D" parent="."]
-position = Vector3(1.15, -0.1, 3.8)
+position = Vector3(1.15, 0.0, 3.8)
 wheel_radius = 0.48
 wheel_rest_length = 0.28
 suspension_travel = 0.18
