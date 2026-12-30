@@ -1,44 +1,63 @@
 # Global Truck Simulator
 
-An open-world 3D truck simulator built with **Godot 4.x** and **GDScript**, beginning in India and designed to expand to roads and regions around the world.
+An India-first open-world 3D truck simulator prototype built with Godot 4.3+ and GDScript.
 
-> Explore the roads. Deliver the cargo. Build your journey.
+## Phase 1 status
 
-## Project status
+This is a primitive development prototype, not a finished or verified release. It includes a six-forward-speed/reverse truck drivetrain, primitive truck and trailer scenes, runtime fifth-wheel joint, procedural terrain chunks, a highway strip, two depot trigger zones, and a basic delivery payout/HUD loop. It still requires editor validation and real physics testing on desktop and Android.
 
-**Early foundation / prototype architecture.** This repository is not yet a playable game and does not contain a release APK. The initial architecture covers a heavy-truck controller, drivetrain, air brakes, trailer coupling, road/world systems, traffic AI, delivery zones, and a simulator HUD. These systems still need to be validated and integrated in the Godot editor before they can be called playable.
+## Open the project
 
-## Planned features
+1. Install Godot 4.3 or newer (standard build).
+2. Clone this repository and open project.godot in Godot.
+3. Let the editor import resources, then run scenes/world/main.tscn.
+4. Check the Output and Debugger panels for parser, scene, and physics warnings.
 
-- Heavy truck handling with configurable torque, gears, suspension, steering, and air brakes
-- Detachable articulated cargo trailers
-- Modular roads, streamed terrain chunks, and route-based traffic
-- Pickup/drop-off jobs, delivery rewards, and vehicle-damage penalties
-- Cockpit and chase cameras
-- Android-first touch controls and performance profiles
-- India-first map design, with future international regions
+Input actions are registered by scripts/input_setup.gd at startup. You do not need to add them manually.
 
-## Getting started
+## Controls
 
-1. Install a current **Godot 4.x** release with the standard renderer.
-2. Clone or download this repository.
-3. Open `project.godot` in Godot.
-4. Review the scenes under `scenes/` and scripts under `scripts/`.
-5. Run the project only after resolving any editor parse or scene-validation errors; this foundation is not yet a verified playable build.
+| Key | Action |
+|---|---|
+| W | Throttle |
+| S | Brake |
+| A / D | Steer left / right |
+| E | Shift up |
+| Q | Shift down |
+| C | Switch cab / exterior camera |
+| T | Uncouple trailer |
 
-## Development roadmap
+Start in neutral. Press E once to select first gear, then use W to move. Gear selection is manual. Reverse is selected by shifting down from neutral (Q).
 
-1. Validate and stabilize the foundation in Godot 4.x.
-2. Build a controllable truck test yard and tune vehicle physics.
-3. Complete trailer coupling, cargo jobs, and HUD integration.
-4. Add road/terrain streaming and traffic route authoring.
-5. Add mobile controls, graphics settings, and Android export automation.
-6. Build and test Android APKs on real devices.
+## Scene hierarchy
 
-## Contributions
+### Truck scene
+- Truck — VehicleBody3D (truck.gd)
+  - CollisionShape3D
+  - VisualRoot (Node3D): Chassis and Cab (MeshInstance3D)
+  - Six VehicleWheel3D nodes: two steering front wheels and four rear traction wheels
+  - HitchArea (Area3D) / CollisionShape3D
+  - CameraRig (Node3D): InteriorCamera and ExteriorCamera
 
-Issues and pull requests are welcome. Please include the Godot version, device/platform, reproduction steps, and relevant logs when reporting a bug.
+### Trailer scene
+- Trailer — VehicleBody3D (trailer.gd)
+  - CollisionShape3D
+  - VisualRoot (Node3D): CargoBody, LandingGearLeft, LandingGearRight
+  - KingpinArea (Area3D) / CollisionShape3D
+  - Four VehicleWheel3D nodes across two rear axles
+
+### Main world scene
+- Main (Node3D): Truck, WorldManager, JobManager, HUD, DirectionalLight3D, WorldEnvironment
+
+### HUD scene
+- HUD (CanvasLayer): RootPanel, Margin, VBox, speed/RPM/gear/trailer/cash/route Labels, RPMBar
+
+## Architecture notes
+- Visual meshes are children of VisualRoot; physics shapes and wheels remain separate.
+- Terrain chunks use FastNoiseLite, SurfaceTool, and ConcavePolygonShape3D, with a flat highway ribbon.
+- Trailer coupling creates a ConeTwistJoint3D between truck and trailer. Press T to uncouple.
+- Truck and trailer collision impulses feed cargo damage and reduce delivery reward.
+- Current limits: straight test highway, simple depot pads, basic 3D direction marker, visual-only landing gear, no mobile touch controls or traffic yet. The project has not been validated in the Godot editor.
 
 ## License
-
-A license has not yet been selected. Until one is added, do not assume the source is licensed for redistribution or commercial reuse.
+No license has been selected. Do not assume redistribution or commercial-use permission until a license is added.
