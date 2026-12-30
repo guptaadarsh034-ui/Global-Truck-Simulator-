@@ -139,7 +139,7 @@ func _create_depot(depot_id: String, depot_position: Vector3) -> void:
     var pad_mesh: BoxMesh = BoxMesh.new()
     pad_mesh.size = Vector3(24.0, 0.3, 30.0)
     pad.mesh = pad_mesh
-    pad.position.y = -1.2
+    pad.position.y = -0.8
     var pad_material: StandardMaterial3D = StandardMaterial3D.new()
     pad_material.albedo_color = Color(0.85, 0.62, 0.12) if depot_id == "Depot A" else Color(0.12, 0.65, 0.32)
     pad.material_override = pad_material
