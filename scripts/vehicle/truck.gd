@@ -1,8 +1,10 @@
 class_name PhaseOneTruck
 extends VehicleBody3D
+
 signal telemetry_changed(speed_kmh: float, rpm: float, gear_label: String)
 signal trailer_status_changed(attached: bool)
 signal impact_received(damage_percent: float)
+
 @export var idle_rpm: float = 650.0
 @export var redline_rpm: float = 2400.0
 @export var peak_torque_nm: float = 1850.0
@@ -10,31 +12,39 @@ signal impact_received(damage_percent: float)
 @export var gear_ratios: Array[float] = [-5.8, 0.0, 6.2, 4.1, 2.8, 1.95, 1.4, 1.0]
 @export var max_steering_angle: float = 0.42
 @export var steering_response: float = 2.2
-@export var high_speed_steering_factor: float = 0.32
-@export var service_brake_force: float = 38.0
-@export var engine_brake_force: float = 950.0
+@export var high_speed_steering_factor: float = 0.30
+@export var service_brake_force: float = 42.0
+@export var engine_brake_force: float = 900.0
 @export var fuel_litres: float = 420.0
 @export var fuel_use_per_second: float = 0.0025
 @export var damage_per_10000_impulse: float = 1.0
+@export var automatic_transmission: bool = true
+@export var camera_drag_sensitivity: float = 0.006
+@export var camera_pitch_min: float = -0.18
+@export var camera_pitch_max: float = 0.72
+
 @onready var hitch_area: Area3D = $HitchArea
 @onready var interior_camera: Camera3D = $CameraRig/InteriorCamera
 @onready var exterior_camera: Camera3D = $CameraRig/ExteriorCamera
+@onready var camera_rig: Node3D = $CameraRig
+
 var current_gear: int = 1
 var engine_rpm: float = 650.0
 var trailer_attached: bool = false
 var cargo_damage_percent: float = 0.0
-var _steering_input: float = 0.0
+var steering_mode: int = 0 # 0 arrows, 1 tilt, 2 touch wheel
 var _steering_smoothed: float = 0.0
 var _throttle: float = 0.0
 var _brake: float = 0.0
 var _camera_is_interior: bool = false
 var _shift_lock: float = 0.0
+var _camera_drag_active: bool = false
 
 func _ready() -> void:
     mass = 12500.0
-    center_of_mass = Vector3(0.0, -0.65, 0.12)
+    center_of_mass = Vector3(0.0, -0.72, 0.12)
     contact_monitor = true
-    max_contacts_reported = 12
+    max_contacts_reported = 16
     interior_camera.current = false
     exterior_camera.current = true
     hitch_area.area_entered.connect(_on_hitch_area_entered)
@@ -42,21 +52,29 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     _throttle = Input.get_action_strength("throttle")
     _brake = Input.get_action_strength("brake")
-    _steering_input = Input.get_action_strength("steer_left") - Input.get_action_strength("steer_right")
+    var steer_input: float = Input.get_action_strength("steer_left") - Input.get_action_strength("steer_right")
+    if steering_mode == 1:
+        var accel: Vector3 = Input.get_accelerometer()
+        steer_input = clampf(accel.x * 0.75, -1.0, 1.0)
     _shift_lock = maxf(0.0, _shift_lock - delta)
-    var speed: float = linear_velocity.length()
-    var speed_kmh: float = speed * 3.6
-    var steer_scale: float = lerpf(1.0, high_speed_steering_factor, clampf(speed_kmh / 105.0, 0.0, 1.0))
-    _steering_smoothed = move_toward(_steering_smoothed, _steering_input * steer_scale, steering_response * delta)
+
+    var speed_kmh: float = linear_velocity.length() * 3.6
+    var speed_factor: float = clampf(speed_kmh / 100.0, 0.0, 1.0)
+    var steer_limit: float = lerpf(1.0, high_speed_steering_factor, speed_factor)
+    _steering_smoothed = move_toward(_steering_smoothed, steer_input * steer_limit, steering_response * delta)
     steering = _steering_smoothed * max_steering_angle
-    engine_force = _engine_force(speed, delta)
+
+    if automatic_transmission and current_gear >= 2:
+        _automatic_shift()
+    engine_force = _calculate_engine_force(linear_velocity.length(), delta)
     brake = _brake * service_brake_force
-    if _throttle < 0.03 and speed > 2.0 and current_gear >= 2:
-        brake += engine_brake_force * clampf(speed / 25.0, 0.0, 1.0)
+    if _throttle < 0.03 and linear_velocity.length() > 2.0 and current_gear >= 2:
+        brake += engine_brake_force * clampf(linear_velocity.length() / 28.0, 0.0, 1.0)
     if fuel_litres <= 0.0:
         engine_force = 0.0
     else:
         fuel_litres = maxf(0.0, fuel_litres - fuel_use_per_second * _throttle * delta)
+
     if Input.is_action_just_pressed("gear_up"):
         shift_gear(1)
     if Input.is_action_just_pressed("gear_down"):
@@ -67,23 +85,42 @@ func _physics_process(delta: float) -> void:
         uncouple_trailer()
     telemetry_changed.emit(speed_kmh, engine_rpm, get_gear_label())
 
+func _unhandled_input(event: InputEvent) -> void:
+    if event is InputEventScreenTouch:
+        var touch := event as InputEventScreenTouch
+        if touch.position.y <= get_viewport().get_visible_rect().size.y * 0.55:
+            _camera_drag_active = touch.pressed and not _camera_is_interior
+    elif event is InputEventScreenDrag and _camera_drag_active and not _camera_is_interior:
+        var drag := event as InputEventScreenDrag
+        camera_rig.rotate_y(-drag.relative.x * camera_drag_sensitivity)
+        camera_rig.rotation.x = clampf(camera_rig.rotation.x - drag.relative.y * camera_drag_sensitivity, camera_pitch_min, camera_pitch_max)
+
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
     for index: int in range(state.get_contact_count()):
         register_impact(state.get_contact_impulse(index).length())
 
-func _engine_force(speed: float, delta: float) -> float:
+func _calculate_engine_force(speed: float, delta: float) -> float:
     if current_gear == 1:
-        engine_rpm = move_toward(engine_rpm, idle_rpm + _throttle * 250.0, delta * 650.0)
+        engine_rpm = move_toward(engine_rpm, idle_rpm + _throttle * 260.0, delta * 700.0)
         return 0.0
     var ratio: float = gear_ratios[current_gear]
     var wheel_rpm: float = absf(speed) / (0.52 * TAU) * 60.0
     var target_rpm: float = clampf(maxf(idle_rpm, wheel_rpm * absf(ratio) * final_drive), idle_rpm, redline_rpm)
     if speed < 0.8:
-        target_rpm = idle_rpm + _throttle * (redline_rpm - idle_rpm) * 0.22
-    engine_rpm = move_toward(engine_rpm, target_rpm, delta * (700.0 + _throttle * 1000.0))
-    var normalized: float = clampf(engine_rpm / redline_rpm, 0.0, 1.1)
-    var torque: float = peak_torque_nm * smoothstep(0.12, 0.42, normalized) * (1.0 - 0.24 * smoothstep(0.78, 1.08, normalized))
+        target_rpm = idle_rpm + _throttle * (redline_rpm - idle_rpm) * 0.24
+    engine_rpm = move_toward(engine_rpm, target_rpm, delta * (650.0 + _throttle * 1100.0))
+    var normalized_rpm: float = clampf(engine_rpm / redline_rpm, 0.0, 1.1)
+    var torque_factor: float = smoothstep(0.12, 0.40, normalized_rpm) * (1.0 - 0.22 * smoothstep(0.78, 1.08, normalized_rpm))
+    var torque: float = peak_torque_nm * torque_factor
     return torque * ratio * final_drive * 0.86 / 0.52 * _throttle
+
+func _automatic_shift() -> void:
+    if _shift_lock > 0.0:
+        return
+    if engine_rpm > redline_rpm * 0.88 and current_gear < gear_ratios.size() - 1:
+        shift_gear(1)
+    elif engine_rpm < idle_rpm + 300.0 and current_gear > 2 and _throttle > 0.25:
+        shift_gear(-1)
 
 func shift_gear(direction: int) -> void:
     if _shift_lock > 0.0:
@@ -93,12 +130,25 @@ func shift_gear(direction: int) -> void:
         current_gear = next_gear
         _shift_lock = 0.35
 
+func set_drive_selector(selector: String) -> void:
+    match selector.to_upper():
+        "R":
+            current_gear = 0
+        "N":
+            current_gear = 1
+        "D":
+            current_gear = 2
+    _shift_lock = 0.35
+
 func get_gear_label() -> String:
     if current_gear == 0:
         return "R"
     if current_gear == 1:
         return "N"
-    return str(current_gear - 1)
+    return "D%d" % (current_gear - 1) if automatic_transmission else "M%d" % (current_gear - 1)
+
+func set_steering_mode(mode: int) -> void:
+    steering_mode = clampi(mode, 0, 2)
 
 func toggle_camera() -> void:
     _camera_is_interior = not _camera_is_interior
@@ -122,5 +172,7 @@ func register_impact(impulse: float) -> void:
         impact_received.emit(cargo_damage_percent)
 
 func _on_hitch_area_entered(area: Area3D) -> void:
-    if area.is_in_group("trailer_kingpin") and area.get_parent().has_method("attach_to_truck"):
-        area.get_parent().call("attach_to_truck", self)
+    if area.is_in_group("trailer_kingpin"):
+        var trailer: Node = area.get_parent()
+        if trailer.has_method("attach_to_truck"):
+            trailer.call("attach_to_truck", self)
