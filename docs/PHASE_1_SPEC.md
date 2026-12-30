@@ -38,7 +38,7 @@ Build Global Truck Simulator as a Godot 4.3+ Android-first open-world 3D truck s
 - hud.tscn and job_manager.gd.
 - CanvasLayer HUD with multi-touch controls so steering and pedals can be held simultaneously.
 - Steering modes: left/right touch arrows, accelerometer tilt, and a drag steering zone.
-- Smooth hold throttle and brake controls; gear up/down; D/N/R; automatic/manual toggle; camera toggle; hitch/unhitch.
+- Analog pressure-style throttle and brake touch zones with drag-adjusted strength; gear up/down; D/N/R; automatic/manual toggle; camera toggle; hitch/unhitch.
 - Delivery flow: enter Depot A, collect trailer, follow the 3D route arrow to Depot B, park with trailer attached, and receive cash.
 - Collision impacts increase cargo damage and reduce payout.
 - Delivery completion must check parking continuously while inside the destination area, not only on the first Area3D body_entered event.
