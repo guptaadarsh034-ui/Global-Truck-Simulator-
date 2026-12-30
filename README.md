@@ -15,6 +15,8 @@ The active specification is an Android-focused, primitive playable prototype wit
 - Touch input must support simultaneous steering and pedal presses.
 - Primitive BoxMesh/CylinderMesh visuals are temporary Phase 1 assets.
 
+The full current engineering contract is maintained in [docs/PHASE_1_SPEC.md](docs/PHASE_1_SPEC.md).
+
 ## Project settings
 
 The repository's `project.godot` selects the Mobile renderer, enables touch-from-mouse emulation for desktop testing, and sets physics to 60 ticks per second. For Android export, use the Mobile renderer and Vulkan Mobile backend. Use the Compatibility renderer only as a fallback for devices where Mobile/Vulkan is unsupported. Keep shadows and material complexity conservative on low-end phones.
