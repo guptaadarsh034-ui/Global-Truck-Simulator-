@@ -220,5 +220,8 @@ func _create_compass_arrow() -> void:
     material.emission_enabled = true
     material.emission = Color(0.8, 0.35, 0.02)
     arrow.material_override = material
-    _arrow_root.add_child(arrow)
+    var arrow_visual_root := Node3D.new()
+    arrow_visual_root.name = "VisualRoot"
+    _arrow_root.add_child(arrow_visual_root)
+    arrow_visual_root.add_child(arrow)
     set_compass_target("Depot A")
