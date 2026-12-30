@@ -3,7 +3,7 @@ extends VehicleBody3D
 
 signal telemetry_changed(speed_kmh: float, rpm: float, gear_label: String)
 signal trailer_status_changed(attached: bool)
-signal impact_received(damage_percent: float)
+signal impact_received(damage_percent: float)\nsignal air_pressure_changed(pressure_psi: float)\nsignal fuel_changed(fuel_litres: float)\nsignal differential_lock_changed(enabled: bool)
 
 @export var idle_rpm: float = 650.0
 @export var redline_rpm: float = 2400.0
@@ -17,6 +17,11 @@ signal impact_received(damage_percent: float)
 @export var engine_brake_force: float = 900.0
 @export var fuel_litres: float = 420.0
 @export var fuel_use_per_second: float = 0.0025
+@export var air_pressure_max_psi: float = 125.0
+@export var air_pressure_recovery_psi_per_second: float = 5.5
+@export var air_pressure_brake_drain: float = 12.0
+@export var emergency_brake_threshold_psi: float = 42.0
+@export var differential_lock_friction: float = 6.2
 @export var damage_per_10000_impulse: float = 1.0
 @export var automatic_transmission: bool = true
 @export var camera_drag_sensitivity: float = 0.006
@@ -38,7 +43,7 @@ var _throttle: float = 0.0
 var _brake: float = 0.0
 var _camera_is_interior: bool = false
 var _shift_lock: float = 0.0
-var _camera_drag_active: bool = false
+var _camera_drag_active: bool = false\nvar air_pressure_psi: float = 125.0\nvar differential_lock_enabled: bool = false\nvar emergency_brake_active: bool = false\nvar _wheel_base_friction: Dictionary = {}
 
 func _ready() -> void:
     mass = 12500.0
@@ -47,7 +52,7 @@ func _ready() -> void:
     max_contacts_reported = 16
     interior_camera.current = false
     exterior_camera.current = true
-    hitch_area.area_entered.connect(_on_hitch_area_entered)
+    hitch_area.area_entered.connect(_on_hitch_area_entered)\n    air_pressure_psi = air_pressure_max_psi\n    for wheel_node: Node in find_children("*", "VehicleWheel3D", true, false):\n        var wheel := wheel_node as VehicleWheel3D\n        _wheel_base_friction[wheel.get_instance_id()] = wheel.wheel_friction_slip
 
 func _physics_process(delta: float) -> void:
     _throttle = Input.get_action_strength("throttle")
@@ -67,13 +72,13 @@ func _physics_process(delta: float) -> void:
     if automatic_transmission and current_gear >= 2:
         _automatic_shift()
     engine_force = _calculate_engine_force(linear_velocity.length(), delta)
-    brake = _brake * service_brake_force
+    if _brake > 0.55:\n        air_pressure_psi = maxf(0.0, air_pressure_psi - air_pressure_brake_drain * _brake * delta)\n    elif _throttle > 0.05 or engine_rpm > idle_rpm:\n        air_pressure_psi = minf(air_pressure_max_psi, air_pressure_psi + air_pressure_recovery_psi_per_second * delta)\n    emergency_brake_active = air_pressure_psi <= emergency_brake_threshold_psi\n    brake = _brake * service_brake_force\n    if emergency_brake_active:\n        brake = maxf(brake, service_brake_force * 1.35)\n    air_pressure_changed.emit(air_pressure_psi)
     if _throttle < 0.03 and linear_velocity.length() > 2.0 and current_gear >= 2:
         brake += engine_brake_force * clampf(linear_velocity.length() / 28.0, 0.0, 1.0)
     if fuel_litres <= 0.0:
         engine_force = 0.0
     else:
-        fuel_litres = maxf(0.0, fuel_litres - fuel_use_per_second * _throttle * delta)
+        var load_factor: float = clampf(engine_rpm / redline_rpm, 0.25, 1.25)\n        var fuel_rate: float = fuel_use_per_second * (0.12 + _throttle * 1.8) * load_factor\n        fuel_litres = maxf(0.0, fuel_litres - fuel_rate * delta)\n        fuel_changed.emit(fuel_litres)
 
     if Input.is_action_just_pressed("gear_up"):
         shift_gear(1)
@@ -130,7 +135,7 @@ func _automatic_shift() -> void:
     elif engine_rpm < idle_rpm + 300.0 and current_gear > 2 and _throttle > 0.25:
         shift_gear(-1)
 
-func shift_gear(direction: int) -> void:
+func set_differential_lock(enabled: bool) -> void:\n    differential_lock_enabled = enabled\n    for wheel_node: Node in find_children("*", "VehicleWheel3D", true, false):\n        var wheel := wheel_node as VehicleWheel3D\n        if wheel.use_as_traction:\n            var base_friction: float = float(_wheel_base_friction.get(wheel.get_instance_id(), wheel.wheel_friction_slip))\n            wheel.wheel_friction_slip = differential_lock_friction if enabled else base_friction\n    differential_lock_changed.emit(enabled)\n\nfunc shift_gear(direction: int) -> void:
     if _shift_lock > 0.0:
         return
     var next_gear: int = clampi(current_gear + direction, 0, gear_ratios.size() - 1)
