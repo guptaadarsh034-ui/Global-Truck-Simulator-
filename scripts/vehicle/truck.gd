@@ -83,6 +83,14 @@ func _physics_process(delta: float) -> void:
         toggle_camera()
     if Input.is_action_just_pressed("uncouple_trailer"):
         uncouple_trailer()
+    if Input.is_action_just_pressed("toggle_transmission"):
+        automatic_transmission = not automatic_transmission
+    if Input.is_action_just_pressed("drive"):
+        set_drive_selector("D")
+    if Input.is_action_just_pressed("neutral"):
+        set_drive_selector("N")
+    if Input.is_action_just_pressed("reverse"):
+        set_drive_selector("R")
     telemetry_changed.emit(speed_kmh, engine_rpm, get_gear_label())
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -145,7 +153,7 @@ func get_gear_label() -> String:
         return "R"
     if current_gear == 1:
         return "N"
-    return "D%d" % (current_gear - 1) if automatic_transmission else "M%d" % (current_gear - 1)
+    return ("AUTO D%d" % (current_gear - 1)) if automatic_transmission else ("MAN D%d" % (current_gear - 1))
 
 func set_steering_mode(mode: int) -> void:
     steering_mode = clampi(mode, 0, 2)
