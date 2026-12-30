@@ -65,6 +65,9 @@ func _build_chunk(key: Vector2i) -> Node3D:
     var ox: float = float(key.x) * chunk_size
     var oz: float = float(key.y) * chunk_size
     chunk.position = Vector3(ox, 0.0, oz)
+    var visual_root: Node3D = Node3D.new()
+    visual_root.name = "VisualRoot"
+    chunk.add_child(visual_root)
     var tool: SurfaceTool = SurfaceTool.new()
     tool.begin(Mesh.PRIMITIVE_TRIANGLES)
     var step: float = chunk_size / float(grid_resolution)
@@ -91,7 +94,7 @@ func _build_chunk(key: Vector2i) -> Node3D:
     var ground_material: StandardMaterial3D = StandardMaterial3D.new()
     ground_material.albedo_color = Color(0.20, 0.34, 0.16)
     terrain_visual.material_override = ground_material
-    chunk.add_child(terrain_visual)
+    visual_root.add_child(terrain_visual)
     var terrain_body: StaticBody3D = StaticBody3D.new()
     var terrain_collision: CollisionShape3D = CollisionShape3D.new()
     var concave: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
@@ -109,7 +112,7 @@ func _build_chunk(key: Vector2i) -> Node3D:
         var road_material: StandardMaterial3D = StandardMaterial3D.new()
         road_material.albedo_color = Color(0.12, 0.12, 0.13)
         road.material_override = road_material
-        chunk.add_child(road)
+        visual_root.add_child(road)
         var road_body: StaticBody3D = StaticBody3D.new()
         var road_collision: CollisionShape3D = CollisionShape3D.new()
         var road_shape: BoxShape3D = BoxShape3D.new()
