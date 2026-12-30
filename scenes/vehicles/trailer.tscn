@@ -33,6 +33,7 @@ suspension_stiffness = 30.0
 damping_compression = 4.5
 damping_relaxation = 5.5
 wheel_friction_slip = 3.8
+wheel_roll_influence = 0.55
 [node name="AxleRightFront" type="VehicleWheel3D" parent="."]
 position = Vector3(1.15, 0.0, 2.5)
 wheel_radius = 0.48
@@ -42,6 +43,7 @@ suspension_stiffness = 30.0
 damping_compression = 4.5
 damping_relaxation = 5.5
 wheel_friction_slip = 3.8
+wheel_roll_influence = 0.55
 [node name="AxleLeftRear" type="VehicleWheel3D" parent="."]
 position = Vector3(-1.15, 0.0, 3.8)
 wheel_radius = 0.48
@@ -51,6 +53,7 @@ suspension_stiffness = 30.0
 damping_compression = 4.5
 damping_relaxation = 5.5
 wheel_friction_slip = 3.8
+wheel_roll_influence = 0.55
 [node name="AxleRightRear" type="VehicleWheel3D" parent="."]
 position = Vector3(1.15, 0.0, 3.8)
 wheel_radius = 0.48
@@ -60,3 +63,4 @@ suspension_stiffness = 30.0
 damping_compression = 4.5
 damping_relaxation = 5.5
 wheel_friction_slip = 3.8
+wheel_roll_influence = 0.55
