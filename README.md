@@ -1,63 +1,53 @@
 # Global Truck Simulator
 
-An India-first open-world 3D truck simulator prototype built with Godot 4.3+ and GDScript.
+**An India-first open-world 3D truck simulator.** Built with Godot 4.3+ and GDScript, Android-first.
 
-## Phase 1 status
+## Current development target — Phase 1 primitive prototype
 
-This is a primitive development prototype, not a finished or verified release. It includes a six-forward-speed/reverse truck drivetrain, primitive truck and trailer scenes, runtime fifth-wheel joint, procedural terrain chunks, a highway strip, two depot trigger zones, and a basic delivery payout/HUD loop. It still requires editor validation and real physics testing on desktop and Android.
+The active specification is an Android-focused, primitive playable prototype with six-wheel heavy truck physics, an articulated trailer, a chunk-streamed procedural landscape, a continuous highway, two delivery depots, cargo damage/economy, and simultaneous touch controls. This repository is source code; it is not yet a verified Android release.
 
-## Open the project
+### Technical requirements
+- Godot 4.3+ syntax and statically typed GDScript.
+- Godot Mobile renderer, 60 physics ticks per second.
+- All replaceable vehicle and environment meshes grouped under a `VisualRoot`; collision and joint nodes remain independent.
+- Procedural terrain visuals built as lightweight grid meshes with vertex colors.
+- Terrain collision uses `HeightMapShape3D`, not `ConcavePolygonShape3D`.
+- Touch input must support simultaneous steering and pedal presses.
+- Primitive BoxMesh/CylinderMesh visuals are temporary Phase 1 assets.
+
+## Project settings
+
+The repository's `project.godot` selects the Mobile renderer, enables touch-from-mouse emulation for desktop testing, and sets physics to 60 ticks per second. For Android export, use the Mobile renderer and Vulkan Mobile backend. Use the Compatibility renderer only as a fallback for devices where Mobile/Vulkan is unsupported. Keep shadows and material complexity conservative on low-end phones.
+
+## Open and run
 
 1. Install Godot 4.3 or newer (standard build).
-2. Clone this repository and open project.godot in Godot.
-3. Let the editor import resources, then run scenes/world/main.tscn.
-4. Check the Output and Debugger panels for parser, scene, and physics warnings.
+2. Clone this repository and open `project.godot`.
+3. Let Godot import resources, then run the main scene.
+4. Review Output and Debugger for parser, scene, and physics warnings.
+5. Export an Android debug APK only after editor validation.
 
-Input actions are registered by scripts/input_setup.gd at startup. You do not need to add them manually.
-
-## Controls
+## Keyboard test controls
 
 | Key | Action |
 |---|---|
-| W | Throttle |
-| S | Brake |
-| A / D | Steer left / right |
-| E | Shift up |
-| Q | Shift down |
-| C | Switch cab / exterior camera |
+| W / S | Throttle / brake |
+| A / D | Steer |
+| E / Q | Gear up / down |
+| C | Cab / exterior camera |
 | T | Uncouple trailer |
 
-Start in neutral. Press E once to select first gear, then use W to move. Gear selection is manual. Reverse is selected by shifting down from neutral (Q).
+## Planned Phase 1 scene layout
 
-## Scene hierarchy
+- `scenes/vehicles/truck.tscn`: VehicleBody3D, collision, VisualRoot, six VehicleWheel3D nodes, hitch area, cab and orbit cameras.
+- `scenes/vehicles/trailer.tscn`: VehicleBody3D, collision, VisualRoot, landing gear, kingpin Area3D, four wheels.
+- `scenes/world/main.tscn`: truck, world manager, job manager, HUD, lighting and environment.
+- `scenes/ui/hud.tscn`: telemetry, delivery/cash readout and touch-control layer.
 
-### Truck scene
-- Truck — VehicleBody3D (truck.gd)
-  - CollisionShape3D
-  - VisualRoot (Node3D): Chassis and Cab (MeshInstance3D)
-  - Six VehicleWheel3D nodes: two steering front wheels and four rear traction wheels
-  - HitchArea (Area3D) / CollisionShape3D
-  - CameraRig (Node3D): InteriorCamera and ExteriorCamera
+## Validation status
 
-### Trailer scene
-- Trailer — VehicleBody3D (trailer.gd)
-  - CollisionShape3D
-  - VisualRoot (Node3D): CargoBody, LandingGearLeft, LandingGearRight
-  - KingpinArea (Area3D) / CollisionShape3D
-  - Four VehicleWheel3D nodes across two rear axles
+Do not interpret source commits as a tested build. The project requires a Godot 4.3+ editor import/parse pass, physics playtest, Android export, and real-device validation. Godot's built-in VehicleBody3D/VehicleWheel3D system is a prototype foundation, not a guarantee of realistic heavy-vehicle simulation. A custom vehicle solver may be needed after handling tests.
 
-### Main world scene
-- Main (Node3D): Truck, WorldManager, JobManager, HUD, DirectionalLight3D, WorldEnvironment
+## Development scope and limitations
 
-### HUD scene
-- HUD (CanvasLayer): RootPanel, Margin, VBox, speed/RPM/gear/trailer/cash/route Labels, RPMBar
-
-## Architecture notes
-- Visual meshes are children of VisualRoot; physics shapes and wheels remain separate.
-- Terrain chunks use FastNoiseLite, SurfaceTool, and ConcavePolygonShape3D, with a flat highway ribbon.
-- Trailer coupling creates a ConeTwistJoint3D between truck and trailer. Press T to uncouple.
-- Truck and trailer collision impulses feed cargo damage and reduce delivery reward.
-- Current limits: straight test highway, simple depot pads, basic 3D direction marker, simple animated landing-leg colliders (not a full hydraulic support simulation), no mobile touch controls or traffic yet. The project has not been validated in the Godot editor.
-
-## License
-No license has been selected. Do not assume redistribution or commercial-use permission until a license is added.
+This is a staged prototype. Advanced traffic, detailed Indian cities, licensed truck assets, full road networks, sound, weather, save systems, and production-grade physics are not implied by the primitive Phase 1 scope. No third-party game assets are included.
