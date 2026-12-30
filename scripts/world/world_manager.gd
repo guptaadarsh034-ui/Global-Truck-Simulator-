@@ -126,6 +126,8 @@ func _build_chunk(key: Vector2i) -> Node3D:
     var height_shape := HeightMapShape3D.new()
     height_shape.map_width = side
     height_shape.map_depth = side
+    height_shape.map_min_height = -20.0
+    height_shape.map_max_height = 20.0
     height_shape.map_data = heights
     terrain_collision.shape = height_shape
     terrain_collision.position = Vector3(chunk_size * 0.5, 0.0, chunk_size * 0.5)
@@ -176,7 +178,7 @@ func _create_depot(depot_id: String, depot_position: Vector3) -> void:
     var pad_mesh := BoxMesh.new()
     pad_mesh.size = Vector3(26.0, 0.25, 34.0)
     pad.mesh = pad_mesh
-    pad.position.y = -0.55
+    pad.position.y = -0.05
     var pad_material := StandardMaterial3D.new()
     pad_material.albedo_color = Color(0.78, 0.55, 0.12) if depot_id == "Depot A" else Color(0.10, 0.55, 0.30)
     pad.material_override = pad_material
