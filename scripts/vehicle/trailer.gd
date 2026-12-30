@@ -4,7 +4,7 @@ signal coupling_changed(attached: bool)
 signal impact_received(impulse: float)
 @export var landing_gear_speed: float = 1.2
 @export var landing_gear_lower_height: float = 0.0
-@export var landing_gear_raised_height: float = 1.25
+@export var landing_gear_raised_height: float = 1.25\n@export_range(5000.0, 35000.0, 250.0) var cargo_mass_kg: float = 5000.0\n@export var empty_mass_kg: float = 5000.0\n@export var maximum_loaded_mass_kg: float = 35000.0
 @onready var kingpin_area: Area3D = $KingpinArea
 @onready var landing_gear_left: Node3D = $VisualRoot/LandingGearLeft
 @onready var landing_gear_right: Node3D = $VisualRoot/LandingGearRight
@@ -18,7 +18,7 @@ var _gear_height: float = 0.0
 func _ready() -> void:
     add_to_group("active_trailer")
     kingpin_area.add_to_group("trailer_kingpin")
-    mass = 6500.0
+    mass = empty_mass_kg + cargo_mass_kg\n    cargo_mass_kg = clampf(cargo_mass_kg, 0.0, maximum_loaded_mass_kg - empty_mass_kg)
     center_of_mass = Vector3(0.0, -0.45, 0.0)
     contact_monitor = true
     max_contacts_reported = 8
@@ -38,7 +38,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
         if impulse > 1500.0:
             impact_received.emit(impulse)
 
-func attach_to_truck(truck: PhaseOneTruck) -> void:
+func set_cargo_load(total_cargo_kg: float) -> void:\n    cargo_mass_kg = clampf(total_cargo_kg, 0.0, maximum_loaded_mass_kg - empty_mass_kg)\n    mass = empty_mass_kg + cargo_mass_kg\n\nfunc attach_to_truck(truck: PhaseOneTruck) -> void:
     if attached_truck != null or truck == null:
         return
     if global_position.distance_to(truck.global_position) > 10.0:
