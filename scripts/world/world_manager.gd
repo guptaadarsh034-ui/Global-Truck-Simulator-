@@ -99,23 +99,25 @@ func _build_chunk(key: Vector2i) -> Node3D:
     terrain_collision.shape = concave
     terrain_body.add_child(terrain_collision)
     chunk.add_child(terrain_body)
-    var road: MeshInstance3D = MeshInstance3D.new()
-    var road_mesh: BoxMesh = BoxMesh.new()
-    road_mesh.size = Vector3(road_half_width * 2.0, 0.25, chunk_size)
-    road.mesh = road_mesh
-    road.position = Vector3(chunk_size * 0.5, 0.20, chunk_size * 0.5)
-    var road_material: StandardMaterial3D = StandardMaterial3D.new()
-    road_material.albedo_color = Color(0.12, 0.12, 0.13)
-    road.material_override = road_material
-    chunk.add_child(road)
-    var road_body: StaticBody3D = StaticBody3D.new()
-    var road_collision: CollisionShape3D = CollisionShape3D.new()
-    var road_shape: BoxShape3D = BoxShape3D.new()
-    road_shape.size = road_mesh.size
-    road_collision.shape = road_shape
-    road_collision.position = road.position
-    road_body.add_child(road_collision)
-    chunk.add_child(road_body)
+    if key.x == 0:
+        var road: MeshInstance3D = MeshInstance3D.new()
+        road.name = "HighwayRibbon"
+        var road_mesh: BoxMesh = BoxMesh.new()
+        road_mesh.size = Vector3(road_half_width * 2.0, 0.25, chunk_size)
+        road.mesh = road_mesh
+        road.position = Vector3(0.0, 0.20, chunk_size * 0.5)
+        var road_material: StandardMaterial3D = StandardMaterial3D.new()
+        road_material.albedo_color = Color(0.12, 0.12, 0.13)
+        road.material_override = road_material
+        chunk.add_child(road)
+        var road_body: StaticBody3D = StaticBody3D.new()
+        var road_collision: CollisionShape3D = CollisionShape3D.new()
+        var road_shape: BoxShape3D = BoxShape3D.new()
+        road_shape.size = road_mesh.size
+        road_collision.shape = road_shape
+        road_collision.position = road.position
+        road_body.add_child(road_collision)
+        chunk.add_child(road_body)
     return chunk
 
 func _create_depot(depot_id: String, depot_position: Vector3) -> void:
