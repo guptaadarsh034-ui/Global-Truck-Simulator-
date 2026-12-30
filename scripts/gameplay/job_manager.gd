@@ -1,12 +1,17 @@
 class_name PhaseOneJobManager
 extends Node
+
 signal job_started(route_text: String)
 signal job_finished(payout: int, damage_percent: float)
 signal cash_changed(cash: int)
 signal trailer_changed(attached: bool)
+
 @export var world_manager_path: NodePath
 @export var trailer_scene: PackedScene
 @export var starting_cash: int = 25000
+@export var base_delivery_payout: int = 65000
+@export var damage_penalty_per_percent: float = 420.0
+
 var cash: int
 var active_job: bool = false
 var spawned_trailer: PhaseOneTrailer
@@ -22,12 +27,15 @@ func _ready() -> void:
         return
     _world.depot_entered.connect(_on_depot_entered)
 
+func _physics_process(_delta: float) -> void:
+    if active_job and is_instance_valid(_truck) and _truck.trailer_attached:
+        if _world.is_truck_in_depot(_destination, _truck) and _truck.linear_velocity.length() < 2.0:
+            _finish_delivery()
+
 func _on_depot_entered(depot_id: String, truck: PhaseOneTruck) -> void:
     _truck = truck
     if not active_job and depot_id == "Depot A":
         _start_delivery()
-    elif active_job and depot_id == _destination and truck.linear_velocity.length() < 2.0 and truck.trailer_attached:
-        _finish_delivery()
 
 func _start_delivery() -> void:
     if trailer_scene == null or not is_instance_valid(_truck):
@@ -38,11 +46,11 @@ func _start_delivery() -> void:
         push_error("Trailer scene root must use trailer.gd.")
         return
     get_tree().current_scene.add_child(spawned_trailer)
-    spawned_trailer.global_position = _truck.global_position + _truck.global_basis * Vector3(0.0, -0.2, 7.6)
-    spawned_trailer.global_rotation = _truck.global_rotation
+    spawned_trailer.global_transform = _truck.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, -0.15, 7.6))
     spawned_trailer.impact_received.connect(_on_trailer_impact)
     active_job = true
-    _world.set_compass_target("Depot B")
+    _destination = "Depot B"
+    _world.set_compass_target(_destination)
     _truck.cargo_damage_percent = 0.0
     job_started.emit("Depot A → Depot B")
     trailer_changed.emit(false)
@@ -51,7 +59,7 @@ func _finish_delivery() -> void:
     if not active_job or not is_instance_valid(_truck):
         return
     var damage: float = _truck.cargo_damage_percent
-    var payout: int = maxi(0, int(round(65000.0 - damage * 420.0)))
+    var payout: int = maxi(0, int(round(float(base_delivery_payout) - damage * damage_penalty_per_percent)))
     cash += payout
     active_job = false
     _world.set_compass_target("Depot A")
