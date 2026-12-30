@@ -65,59 +65,101 @@ func _height_at(wx: float, wz: float) -> float:
     var detail: float = _noise.get_noise_2d(wx * 2.6 + 130.0, wz * 2.6 - 70.0) * terrain_amplitude * 0.16
     return broad + detail
 
-func _build_chunk(key: Vector2i) -> Node3D:
-    var chunk := Node3D.new()
-    chunk.name = "Chunk_%d_%d" % [key.x, key.y]
+func _queue_chunk_build(key: Vector2i) -> void:
+    var result: Dictionary = {}
+    var task_id: int = WorkerThreadPool.add_task(_generate_chunk_payload.bind(key, result), false, "Terrain chunk %d,%d" % [key.x, key.y])
+    _pending_chunk_tasks[key] = {"task_id": task_id, "result": result}
+
+func _generate_chunk_payload(key: Vector2i, result: Dictionary) -> void:
+    var local_noise := FastNoiseLite.new()
+    local_noise.seed = 81723
+    local_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+    local_noise.frequency = noise_frequency
     var origin_x: float = float(key.x) * chunk_size
     var origin_z: float = float(key.y) * chunk_size
-    chunk.position = Vector3(origin_x, 0.0, origin_z)
-
-    var visual_root := Node3D.new()
-    visual_root.name = "VisualRoot"
-    chunk.add_child(visual_root)
-
     var side: int = grid_resolution + 1
     var step: float = chunk_size / float(grid_resolution)
     var heights := PackedFloat32Array()
-    heights.resize(side * side)
     var vertices := PackedVector3Array()
     var colors := PackedColorArray()
     var normals := PackedVector3Array()
     var indices := PackedInt32Array()
+    heights.resize(side * side)
     vertices.resize(side * side)
     colors.resize(side * side)
     normals.resize(side * side)
-
     for z: int in range(side):
         for x: int in range(side):
             var world_x: float = origin_x + float(x) * step
             var world_z: float = origin_z + float(z) * step
-            var h: float = _height_at(world_x, world_z)
+            var h: float = _sample_height(local_noise, world_x, world_z)
             var index: int = z * side + x
             heights[index] = h
             vertices[index] = Vector3(float(x) * step, h, float(z) * step)
             var shade: float = clampf((h + terrain_amplitude) / (terrain_amplitude * 2.0), 0.0, 1.0)
             colors[index] = Color(0.13 + shade * 0.08, 0.25 + shade * 0.12, 0.10 + shade * 0.04)
-            var left_height: float = _height_at(world_x - step, world_z)
-            var right_height: float = _height_at(world_x + step, world_z)
-            var near_height: float = _height_at(world_x, world_z - step)
-            var far_height: float = _height_at(world_x, world_z + step)
+            var left_height: float = _sample_height(local_noise, world_x - step, world_z)
+            var right_height: float = _sample_height(local_noise, world_x + step, world_z)
+            var near_height: float = _sample_height(local_noise, world_x, world_z - step)
+            var far_height: float = _sample_height(local_noise, world_x, world_z + step)
             normals[index] = Vector3(left_height - right_height, step * 2.0, near_height - far_height).normalized()
-
     for z: int in range(grid_resolution):
         for x: int in range(grid_resolution):
             var a: int = z * side + x
             var b: int = a + 1
-            var c: int = a + side + 1
+            var cc: int = a + side + 1
             var d: int = a + side
-            indices.append_array(PackedInt32Array([a, c, b, a, d, c]))
+            indices.append_array(PackedInt32Array([a, cc, b, a, d, cc]))
+    result["origin_x"] = origin_x
+    result["origin_z"] = origin_z
+    result["side"] = side
+    result["step"] = step
+    result["heights"] = heights
+    result["vertices"] = vertices
+    result["colors"] = colors
+    result["normals"] = normals
+    result["indices"] = indices
 
+func _sample_height(noise: FastNoiseLite, wx: float, wz: float) -> float:
+    if absf(wx) <= road_half_width + 3.0:
+        return 0.12
+    var broad: float = noise.get_noise_2d(wx, wz) * terrain_amplitude
+    var detail: float = noise.get_noise_2d(wx * 2.6 + 130.0, wz * 2.6 - 70.0) * terrain_amplitude * 0.16
+    return broad + detail
+
+func _collect_completed_chunks() -> void:
+    for key_variant: Variant in _pending_chunk_tasks.keys():
+        var key: Vector2i = key_variant
+        var task: Dictionary = _pending_chunk_tasks[key]
+        var task_id: int = int(task["task_id"])
+        if not WorkerThreadPool.is_task_completed(task_id):
+            continue
+        WorkerThreadPool.wait_for_task_completion(task_id)
+        _pending_chunk_tasks.erase(key)
+        if not _wanted_chunks.has(key):
+            continue
+        var result: Dictionary = task["result"]
+        var chunk := _build_chunk_from_payload(key, result)
+        add_child(chunk)
+        _chunks[key] = chunk
+
+func _build_chunk_from_payload(key: Vector2i, payload: Dictionary) -> Node3D:
+    var chunk := Node3D.new()
+    chunk.name = "Chunk_%d_%d" % [key.x, key.y]
+    var origin_x: float = float(payload["origin_x"])
+    var origin_z: float = float(payload["origin_z"])
+    var side: int = int(payload["side"])
+    var step: float = float(payload["step"])
+    chunk.position = Vector3(origin_x, 0.0, origin_z)
+    var visual_root := Node3D.new()
+    visual_root.name = "VisualRoot"
+    chunk.add_child(visual_root)
     var arrays: Array = []
     arrays.resize(Mesh.ARRAY_MAX)
-    arrays[Mesh.ARRAY_VERTEX] = vertices
-    arrays[Mesh.ARRAY_COLOR] = colors
-    arrays[Mesh.ARRAY_NORMAL] = normals
-    arrays[Mesh.ARRAY_INDEX] = indices
+    arrays[Mesh.ARRAY_VERTEX] = payload["vertices"]
+    arrays[Mesh.ARRAY_COLOR] = payload["colors"]
+    arrays[Mesh.ARRAY_NORMAL] = payload["normals"]
+    arrays[Mesh.ARRAY_INDEX] = payload["indices"]
     var terrain_mesh := ArrayMesh.new()
     terrain_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
     var terrain_visual := MeshInstance3D.new()
@@ -127,7 +169,6 @@ func _build_chunk(key: Vector2i) -> Node3D:
     terrain_material.roughness = 1.0
     terrain_visual.material_override = terrain_material
     visual_root.add_child(terrain_visual)
-
     var terrain_body := StaticBody3D.new()
     terrain_body.name = "HeightfieldCollision"
     var terrain_collision := CollisionShape3D.new()
@@ -136,13 +177,12 @@ func _build_chunk(key: Vector2i) -> Node3D:
     height_shape.map_depth = side
     height_shape.map_min_height = -20.0
     height_shape.map_max_height = 20.0
-    height_shape.map_data = heights
+    height_shape.map_data = payload["heights"]
     terrain_collision.shape = height_shape
     terrain_collision.position = Vector3(chunk_size * 0.5, 0.0, chunk_size * 0.5)
     terrain_collision.scale = Vector3(step, 1.0, step)
     terrain_body.add_child(terrain_collision)
     chunk.add_child(terrain_body)
-
     if key.x == 0:
         _add_highway_segment(chunk, visual_root)
     return chunk
