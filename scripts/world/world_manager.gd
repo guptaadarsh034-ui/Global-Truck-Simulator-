@@ -14,6 +14,8 @@ signal depot_entered(depot_id: String, truck: PhaseOneTruck)
 
 var _noise: FastNoiseLite = FastNoiseLite.new()
 var _chunks: Dictionary = {}
+var _pending_chunk_tasks: Dictionary = {}
+var _wanted_chunks: Dictionary = {}
 var _truck: PhaseOneTruck
 var _arrow_root: Node3D
 var _last_center: Vector2i = Vector2i(999999, 999999)
