@@ -57,7 +57,7 @@ Start in neutral. Press E once to select first gear, then use W to move. Gear se
 - Terrain chunks use FastNoiseLite, SurfaceTool, and ConcavePolygonShape3D, with a flat highway ribbon.
 - Trailer coupling creates a ConeTwistJoint3D between truck and trailer. Press T to uncouple.
 - Truck and trailer collision impulses feed cargo damage and reduce delivery reward.
-- Current limits: straight test highway, simple depot pads, basic 3D direction marker, visual-only landing gear, no mobile touch controls or traffic yet. The project has not been validated in the Godot editor.
+- Current limits: straight test highway, simple depot pads, basic 3D direction marker, simple animated landing-leg colliders (not a full hydraulic support simulation), no mobile touch controls or traffic yet. The project has not been validated in the Godot editor.
 
 ## License
 No license has been selected. Do not assume redistribution or commercial-use permission until a license is added.
