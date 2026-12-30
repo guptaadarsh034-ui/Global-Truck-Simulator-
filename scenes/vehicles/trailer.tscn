@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 [ext_resource type="Script" path="res://scripts/vehicle/trailer.gd" id="1"]
 [sub_resource type="BoxShape3D" id="TrailerCollision"]
 size = Vector3(2.5, 2.0, 10.0)
@@ -6,6 +6,13 @@ size = Vector3(2.5, 2.0, 10.0)
 radius = 1.1
 [sub_resource type="BoxMesh" id="TrailerBox"]
 size = Vector3(2.5, 2.0, 10.0)
+[sub_resource type="CylinderMesh" id="LandingLegMesh"]
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.8
+[sub_resource type="CylinderShape3D" id="LandingLegShape"]
+radius = 0.08
+height = 0.8
 [node name="Trailer" type="VehicleBody3D"]
 mass = 6500.0
 script = ExtResource("1")
@@ -18,8 +25,20 @@ position = Vector3(0, 1.5, 0)
 mesh = SubResource("TrailerBox")
 [node name="LandingGearLeft" type="Node3D" parent="VisualRoot"]
 position = Vector3(-0.85, 0.0, -2.4)
+[node name="LegMesh" type="MeshInstance3D" parent="VisualRoot/LandingGearLeft"]
+position = Vector3(0.0, -0.4, 0.0)
+mesh = SubResource("LandingLegMesh")
 [node name="LandingGearRight" type="Node3D" parent="VisualRoot"]
 position = Vector3(0.85, 0.0, -2.4)
+[node name="LegMesh" type="MeshInstance3D" parent="VisualRoot/LandingGearRight"]
+position = Vector3(0.0, -0.4, 0.0)
+mesh = SubResource("LandingLegMesh")
+[node name="LandingGearLeftCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-0.85, -0.4, -2.4)
+shape = SubResource("LandingLegShape")
+[node name="LandingGearRightCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0.85, -0.4, -2.4)
+shape = SubResource("LandingLegShape")
 [node name="KingpinArea" type="Area3D" parent="."]
 position = Vector3(0, 1.1, -4.2)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="KingpinArea"]
