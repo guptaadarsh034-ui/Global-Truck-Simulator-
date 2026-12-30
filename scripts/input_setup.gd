@@ -9,10 +9,14 @@ func _enter_tree() -> void:
     _bind_key(&"gear_down", KEY_Q)
     _bind_key(&"toggle_camera", KEY_C)
     _bind_key(&"uncouple_trailer", KEY_T)
+    _bind_key(&"toggle_transmission", KEY_M)
+    _bind_key(&"drive", KEY_1)
+    _bind_key(&"neutral", KEY_2)
+    _bind_key(&"reverse", KEY_3)
     for action: StringName in [&"throttle", &"brake", &"steer_left", &"steer_right"]:
         if not InputMap.has_action(action):
             InputMap.add_action(action)
-    for action: StringName in [&"gear_up", &"gear_down", &"toggle_camera", &"uncouple_trailer"]:
+    for action: StringName in [&"gear_up", &"gear_down", &"toggle_camera", &"uncouple_trailer", &"toggle_transmission", &"drive", &"neutral", &"reverse"]:
         if not InputMap.has_action(action):
             InputMap.add_action(action)
 
