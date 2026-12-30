@@ -8,6 +8,8 @@ signal impact_received(impulse: float)
 @onready var kingpin_area: Area3D = $KingpinArea
 @onready var landing_gear_left: Node3D = $VisualRoot/LandingGearLeft
 @onready var landing_gear_right: Node3D = $VisualRoot/LandingGearRight
+@onready var landing_gear_left_collision: CollisionShape3D = $LandingGearLeftCollision
+@onready var landing_gear_right_collision: CollisionShape3D = $LandingGearRightCollision
 var attached_truck: PhaseOneTruck
 var hitch_joint: ConeTwistJoint3D
 var landing_gear_raised: bool = false
@@ -27,6 +29,8 @@ func _process(delta: float) -> void:
     _gear_height = move_toward(_gear_height, target, landing_gear_speed * delta)
     landing_gear_left.position.y = _gear_height
     landing_gear_right.position.y = _gear_height
+    landing_gear_left_collision.position.y = _gear_height - 0.4
+    landing_gear_right_collision.position.y = _gear_height - 0.4
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
     for index: int in range(state.get_contact_count()):
