@@ -47,7 +47,8 @@ func _start_delivery() -> void:
         return
     get_tree().current_scene.add_child(spawned_trailer)
     spawned_trailer.global_transform = _truck.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, -0.15, 8.4))
-    spawned_trailer.set_cargo_load(30000.0)\n    spawned_trailer.impact_received.connect(_on_trailer_impact)
+    spawned_trailer.set_cargo_load(30000.0)
+    spawned_trailer.impact_received.connect(_on_trailer_impact)
     active_job = true
     _destination = "Depot B"
     _world.set_compass_target(_destination)
