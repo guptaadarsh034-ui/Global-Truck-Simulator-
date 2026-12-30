@@ -16,13 +16,13 @@ position = Vector3(0, 1.55, 0)
 shape = SubResource("TruckCollision")
 [node name="VisualRoot" type="Node3D" parent="."]
 [node name="Chassis" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 0.9, 0)
+position = Vector3(0, 0.4, 0)
 mesh = SubResource("ChassisMesh")
 [node name="Cab" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 2.25, -1.65)
+position = Vector3(0, 1.9, -1.65)
 mesh = SubResource("CabMesh")
 [node name="FrontLeftWheel" type="VehicleWheel3D" parent="."]
-position = Vector3(-1.25, -0.65, -2.45)
+position = Vector3(-1.25, -0.15, -2.45)
 wheel_radius = 0.52
 wheel_rest_length = 0.32
 suspension_travel = 0.22
@@ -33,7 +33,7 @@ damping_relaxation = 5.5
 wheel_friction_slip = 4.0
 use_as_steering = true
 [node name="FrontRightWheel" type="VehicleWheel3D" parent="."]
-position = Vector3(1.25, -0.65, -2.45)
+position = Vector3(1.25, -0.15, -2.45)
 wheel_radius = 0.52
 wheel_rest_length = 0.32
 suspension_travel = 0.22
@@ -44,7 +44,7 @@ damping_relaxation = 5.5
 wheel_friction_slip = 4.0
 use_as_steering = true
 [node name="RearLeftWheelFront" type="VehicleWheel3D" parent="."]
-position = Vector3(-1.25, -0.65, 1.55)
+position = Vector3(-1.25, -0.15, 1.55)
 wheel_radius = 0.52
 wheel_rest_length = 0.30
 suspension_travel = 0.20
@@ -55,7 +55,7 @@ damping_relaxation = 6.0
 wheel_friction_slip = 4.5
 use_as_traction = true
 [node name="RearRightWheelFront" type="VehicleWheel3D" parent="."]
-position = Vector3(1.25, -0.65, 1.55)
+position = Vector3(1.25, -0.15, 1.55)
 wheel_radius = 0.52
 wheel_rest_length = 0.30
 suspension_travel = 0.20
@@ -66,7 +66,7 @@ damping_relaxation = 6.0
 wheel_friction_slip = 4.5
 use_as_traction = true
 [node name="RearLeftWheelRear" type="VehicleWheel3D" parent="."]
-position = Vector3(-1.25, -0.65, 2.75)
+position = Vector3(-1.25, -0.15, 2.75)
 wheel_radius = 0.52
 wheel_rest_length = 0.30
 suspension_travel = 0.20
@@ -77,7 +77,7 @@ damping_relaxation = 6.0
 wheel_friction_slip = 4.5
 use_as_traction = true
 [node name="RearRightWheelRear" type="VehicleWheel3D" parent="."]
-position = Vector3(1.25, -0.65, 2.75)
+position = Vector3(1.25, -0.15, 2.75)
 wheel_radius = 0.52
 wheel_rest_length = 0.30
 suspension_travel = 0.20
