@@ -1,0 +1,44 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="RootPanel" type="PanelContainer" parent="."]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 340.0
+offset_bottom = 250.0
+
+[node name="Margin" type="MarginContainer" parent="RootPanel"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="RootPanel/Margin"]
+theme_override_constants/separation = 5
+
+[node name="SpeedLabel" type="Label" parent="RootPanel/Margin/VBox"]
+text = "SPEED  000 km/h"
+
+[node name="RPMLabel" type="Label" parent="RootPanel/Margin/VBox"]
+text = "ENGINE  0650 RPM"
+
+[node name="RPMBar" type="ProgressBar" parent="RootPanel/Margin/VBox"]
+max_value = 100.0
+show_percentage = false
+value = 27.0
+
+[node name="GearLabel" type="Label" parent="RootPanel/Margin/VBox"]
+text = "GEAR  N"
+
+[node name="TrailerLabel" type="Label" parent="RootPanel/Margin/VBox"]
+text = "TRAILER  NOT ATTACHED"
+
+[node name="CashLabel" type="Label" parent="RootPanel/Margin/VBox"]
+text = "CASH  ₹25000"
+
+[node name="RouteLabel" type="Label" parent="RootPanel/Margin/VBox"]
+text = "ROUTE  Visit Depot A"
