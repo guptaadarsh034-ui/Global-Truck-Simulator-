@@ -10,7 +10,7 @@ func _enter_tree() -> void:
     _bind_key(&"toggle_camera", KEY_C)
     _bind_key(&"uncouple_trailer", KEY_T)
 
-func _bind_key(action: StringName, physical_key: Key) -> void:
+func _bind_key(action: StringName, physical_key: int) -> void:
     if not InputMap.has_action(action):
         InputMap.add_action(action)
     for existing: InputEvent in InputMap.action_get_events(action):
