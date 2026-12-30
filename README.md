@@ -57,3 +57,6 @@ Do not interpret source commits as a tested build. The project requires a Godot 
 ## Development scope and limitations
 
 This is a staged prototype. Advanced traffic, detailed Indian cities, licensed truck assets, full road networks, sound, weather, save systems, and production-grade physics are not implied by the primitive Phase 1 scope. No third-party game assets are included.
+
+
+Android CI fixes: repaired export preset settings, registered the missing truck camera controller, and replaced unsupported scenery mesh types.
