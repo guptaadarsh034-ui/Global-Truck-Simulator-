@@ -148,6 +148,11 @@ func _collect_completed_chunks() -> void:
         add_child(chunk)
         _chunks[key] = chunk
 
+func _build_chunk(key: Vector2i) -> Node3D:
+    var payload: Dictionary = {}
+    _generate_chunk_payload(key, payload)
+    return _build_chunk_from_payload(key, payload)
+
 func _build_chunk_from_payload(key: Vector2i, payload: Dictionary) -> Node3D:
     var chunk := Node3D.new()
     chunk.name = "Chunk_%d_%d" % [key.x, key.y]
