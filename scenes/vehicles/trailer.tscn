@@ -1,0 +1,73 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/trailer.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="TrailerCollision"]
+size = Vector3(2.5, 2.0, 10.0)
+
+[sub_resource type="BoxMesh" id="TrailerBox"]
+size = Vector3(2.5, 2.0, 10.0)
+
+[node name="Trailer" type="VehicleBody3D"]
+mass = 6500.0
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.4, 0.0)
+shape = SubResource("TrailerCollision")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="CargoBody" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 1.5, 0.0)
+mesh = SubResource("TrailerBox")
+
+[node name="LandingGearLeft" type="Node3D" parent="VisualRoot"]
+position = Vector3(-0.85, 0.0, -2.4)
+[node name="LandingGearRight" type="Node3D" parent="VisualRoot"]
+position = Vector3(0.85, 0.0, -2.4)
+
+[node name="KingpinArea" type="Area3D" parent="."]
+position = Vector3(0, 1.1, -4.2)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="KingpinArea"]
+shape = SubResource("TrailerCollision")
+
+[node name="AxleLeftFront" type="VehicleWheel3D" parent="."]
+position = Vector3(-1.15, 0.7, 2.5)
+wheel_radius = 0.48
+wheel_rest_length = 0.28
+suspension_travel = 0.18
+suspension_stiffness = 30.0
+damping_compression = 4.5
+damping_relaxation = 5.5
+wheel_friction_slip = 3.8
+
+[node name="AxleRightFront" type="VehicleWheel3D" parent="."]
+position = Vector3(1.15, 0.7, 2.5)
+wheel_radius = 0.48
+wheel_rest_length = 0.28
+suspension_travel = 0.18
+suspension_stiffness = 30.0
+damping_compression = 4.5
+damping_relaxation = 5.5
+wheel_friction_slip = 3.8
+
+[node name="AxleLeftRear" type="VehicleWheel3D" parent="."]
+position = Vector3(-1.15, 0.7, 3.8)
+wheel_radius = 0.48
+wheel_rest_length = 0.28
+suspension_travel = 0.18
+suspension_stiffness = 30.0
+damping_compression = 4.5
+damping_relaxation = 5.5
+wheel_friction_slip = 3.8
+
+[node name="AxleRightRear" type="VehicleWheel3D" parent="."]
+position = Vector3(1.15, 0.7, 3.8)
+wheel_radius = 0.48
+wheel_rest_length = 0.28
+suspension_travel = 0.18
+suspension_stiffness = 30.0
+damping_compression = 4.5
+damping_relaxation = 5.5
+wheel_friction_slip = 3.8
