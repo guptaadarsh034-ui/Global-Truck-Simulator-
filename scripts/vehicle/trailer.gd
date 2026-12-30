@@ -51,6 +51,7 @@ func attach_to_truck(truck: PhaseOneTruck) -> void:
     hitch_joint.global_position = kingpin_area.global_position
     hitch_joint.node_a = hitch_joint.get_path_to(truck)
     hitch_joint.node_b = hitch_joint.get_path_to(self)
+    hitch_joint.exclude_nodes_from_collision = true
     hitch_joint.swing_span = 0.20
     hitch_joint.twist_span = 0.12
     truck.set_trailer_attached(true)
