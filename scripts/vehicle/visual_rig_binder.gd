@@ -49,7 +49,7 @@ func _bind_wheel_visuals() -> void:
         var visual_name: String = _visual_name_for_wheel(wheel.name)
         var visual := _visual_root.find_child(visual_name, true, false) as Node3D
         if visual != null:
-            _wheel_visuals[wheel.get_instance_id()] = {"physics": wheel, "visual": visual, "base_rotation": visual.rotation}
+            _wheel_visuals[wheel.get_instance_id()] = {"physics": wheel, "visual": visual, "base_rotation": visual.rotation, "spin_angle": 0.0}
 
 func _visual_name_for_wheel(physics_name: String) -> String:
     var normalized: String = physics_name.to_lower()
