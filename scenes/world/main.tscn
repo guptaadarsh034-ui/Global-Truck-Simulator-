@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 [ext_resource type="Script" path="res://scripts/world/world_manager.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/gameplay/job_manager.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/truck.tscn" id="3"]
@@ -34,3 +34,11 @@ environment = SubResource("WorldEnvironmentResource")
 
 [node name="HimalayanRoute" type="Node3D" parent="."]
 script = ExtResource("8")
+
+[node name="DayNightController" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="GraphicsSettings" type="CanvasLayer" parent="."]
+script = ExtResource("7")
+world_manager_path = NodePath("../WorldManager")
+sun_path = NodePath("../DirectionalLight3D")
