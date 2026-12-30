@@ -10,7 +10,9 @@ extends Node
 @export var cabin_pitch_limit_degrees: float = 4.0
 @export var cabin_roll_limit_degrees: float = 5.0
 @export var cabin_spring_strength: float = 34.0
-@export var cabin_damping: float = 8.0\n@export var auto_apply_paint_shader: bool = true\n@export_range(0.0, 1.0, 0.01) var dirt_amount: float = 0.0
+@export var cabin_damping: float = 8.0
+@export var auto_apply_paint_shader: bool = true
+@export_range(0.0, 1.0, 0.01) var dirt_amount: float = 0.0
 
 var _body: VehicleBody3D
 var _visual_root: Node3D
@@ -40,9 +42,24 @@ func _ready() -> void:
         _cabin_pivot = get_node_or_null(cabin_pivot_path) as Node3D
     if _cabin_pivot != null:
         _base_cabin_rotation = _cabin_pivot.rotation
-    _bind_wheel_visuals()\n    if auto_apply_paint_shader:\n        _apply_paint_shader()
+    _bind_wheel_visuals()
+    if auto_apply_paint_shader:
+        _apply_paint_shader()
 
-func _apply_paint_shader() -> void:\n    var paint_shader := load("res://shaders/mobile_truck_paint.gdshader") as Shader\n    if paint_shader == null:\n        return\n    var paint_material := ShaderMaterial.new()\n    paint_material.shader = paint_shader\n    paint_material.set_shader_parameter("dirt_amount", dirt_amount)\n    for mesh_node: Node in _visual_root.find_children("*", "MeshInstance3D", true, false):\n        var mesh_instance := mesh_node as MeshInstance3D\n        var node_name: String = mesh_instance.name.to_lower()\n        if node_name.contains("paint") or node_name.contains("body") or node_name.contains("chassis") or node_name.contains("cab"):\n            mesh_instance.material_override = paint_material\n\nfunc _bind_wheel_visuals() -> void:
+func _apply_paint_shader() -> void:
+    var paint_shader := load("res://shaders/mobile_truck_paint.gdshader") as Shader
+    if paint_shader == null:
+        return
+    var paint_material := ShaderMaterial.new()
+    paint_material.shader = paint_shader
+    paint_material.set_shader_parameter("dirt_amount", dirt_amount)
+    for mesh_node: Node in _visual_root.find_children("*", "MeshInstance3D", true, false):
+        var mesh_instance := mesh_node as MeshInstance3D
+        var node_name: String = mesh_instance.name.to_lower()
+        if node_name.contains("paint") or node_name.contains("body") or node_name.contains("chassis") or node_name.contains("cab"):
+            mesh_instance.material_override = paint_material
+
+func _bind_wheel_visuals() -> void:
     var wheel_nodes: Array[Node] = _body.find_children("*", "VehicleWheel3D", true, false)
     for wheel_node: Node in wheel_nodes:
         var wheel := wheel_node as VehicleWheel3D
