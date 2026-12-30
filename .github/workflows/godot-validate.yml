@@ -19,3 +19,10 @@ jobs:
             -w /project \
             barichello/godot-ci:4.3 \
             godot --headless --editor --path /project --quit
+      - name: Headless scene startup smoke test
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/project" \
+            -w /project \
+            barichello/godot-ci:4.3 \
+            godot --headless --path /project --quit-after 180
