@@ -11,15 +11,16 @@ var cash: int
 var active_job: bool = false
 var spawned_trailer: PhaseOneTrailer
 var _truck: PhaseOneTruck
+var _world: PhaseOneWorldManager
 var _destination: String = "Depot B"
 
 func _ready() -> void:
     cash = starting_cash
-    var world: PhaseOneWorldManager = get_node_or_null(world_manager_path) as PhaseOneWorldManager
-    if world == null:
+    _world = get_node_or_null(world_manager_path) as PhaseOneWorldManager
+    if _world == null:
         push_error("JobManager requires a valid world_manager_path.")
         return
-    world.depot_entered.connect(_on_depot_entered)
+    _world.depot_entered.connect(_on_depot_entered)
 
 func _on_depot_entered(depot_id: String, truck: PhaseOneTruck) -> void:
     _truck = truck
@@ -41,6 +42,7 @@ func _start_delivery() -> void:
     spawned_trailer.global_rotation = _truck.global_rotation
     spawned_trailer.impact_received.connect(_on_trailer_impact)
     active_job = true
+    _world.set_compass_target("Depot B")
     _truck.cargo_damage_percent = 0.0
     job_started.emit("Depot A → Depot B")
     trailer_changed.emit(false)
@@ -52,6 +54,7 @@ func _finish_delivery() -> void:
     var payout: int = maxi(0, int(round(65000.0 - damage * 420.0)))
     cash += payout
     active_job = false
+    _world.set_compass_target("Depot A")
     if is_instance_valid(spawned_trailer):
         spawned_trailer.detach_from_truck()
         spawned_trailer.queue_free()
