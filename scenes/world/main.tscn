@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/gameplay/job_manager.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/truck.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/trailer.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5"]\n[ext_resource type="Script" path="res://scripts/world/day_night_controller.gd" id="6"]\n[ext_resource type="Script" path="res://scripts/ui/graphics_settings.gd" id="7"]
 [sub_resource type="Environment" id="WorldEnvironmentResource"]
 background_mode = 1
 background_color = Color(0.42, 0.62, 0.82, 1)
