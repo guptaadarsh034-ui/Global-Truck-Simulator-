@@ -32,6 +32,10 @@ jobs:
             cp -a /root/.config/godot "$HOME/.config/godot"
           fi
           cp -a "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$HOME/.config/godot"
+          SETTINGS_FILE="$HOME/.config/godot/editor_settings-4.3.tres"
+          touch "$SETTINGS_FILE"
+          printf '\nexport/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"\nexport/android/android_sdk_path = "/usr/lib/android-sdk"\n' >> "$SETTINGS_FILE"
           echo "Godot version:"
           godot --version
           echo "Java version:"
