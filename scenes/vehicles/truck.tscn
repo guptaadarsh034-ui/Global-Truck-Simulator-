@@ -31,6 +31,7 @@ suspension_max_force = 14000.0
 damping_compression = 4.5
 damping_relaxation = 5.5
 wheel_friction_slip = 4.0
+wheel_roll_influence = 0.92
 use_as_steering = true
 [node name="FrontRightWheel" type="VehicleWheel3D" parent="."]
 position = Vector3(1.25, -0.15, -2.45)
@@ -42,6 +43,7 @@ suspension_max_force = 14000.0
 damping_compression = 4.5
 damping_relaxation = 5.5
 wheel_friction_slip = 4.0
+wheel_roll_influence = 0.92
 use_as_steering = true
 [node name="RearLeftWheelFront" type="VehicleWheel3D" parent="."]
 position = Vector3(-1.25, -0.15, 1.55)
@@ -53,6 +55,7 @@ suspension_max_force = 16000.0
 damping_compression = 5.0
 damping_relaxation = 6.0
 wheel_friction_slip = 4.5
+wheel_roll_influence = 0.92
 use_as_traction = true
 [node name="RearRightWheelFront" type="VehicleWheel3D" parent="."]
 position = Vector3(1.25, -0.15, 1.55)
@@ -64,6 +67,7 @@ suspension_max_force = 16000.0
 damping_compression = 5.0
 damping_relaxation = 6.0
 wheel_friction_slip = 4.5
+wheel_roll_influence = 0.92
 use_as_traction = true
 [node name="RearLeftWheelRear" type="VehicleWheel3D" parent="."]
 position = Vector3(-1.25, -0.15, 2.75)
@@ -75,6 +79,7 @@ suspension_max_force = 16000.0
 damping_compression = 5.0
 damping_relaxation = 6.0
 wheel_friction_slip = 4.5
+wheel_roll_influence = 0.92
 use_as_traction = true
 [node name="RearRightWheelRear" type="VehicleWheel3D" parent="."]
 position = Vector3(1.25, -0.15, 2.75)
@@ -86,6 +91,7 @@ suspension_max_force = 16000.0
 damping_compression = 5.0
 damping_relaxation = 6.0
 wheel_friction_slip = 4.5
+wheel_roll_influence = 0.92
 use_as_traction = true
 [node name="HitchArea" type="Area3D" parent="."]
 position = Vector3(0, 1.0, 3.4)
