@@ -16,6 +16,8 @@ var _truck: PhaseOneTruck
 var _jobs: PhaseOneJobManager
 var _touch_root: Control
 var _steering_pad: TouchSteeringZone
+var _left_button: TouchActionButton
+var _right_button: TouchActionButton
 var _steering_mode: int = 0
 
 class TouchActionButton extends Control:
@@ -31,19 +33,21 @@ class TouchActionButton extends Control:
         if event is InputEventScreenTouch:
             var touch := event as InputEventScreenTouch
             held = touch.pressed
-            if held:
-                Input.action_press(action_name)
-            else:
-                Input.action_release(action_name)
+            if action_name != &"":
+                if held:
+                    Input.action_press(action_name)
+                else:
+                    Input.action_release(action_name)
             queue_redraw()
             accept_event()
         elif event is InputEventMouseButton:
             var mouse := event as InputEventMouseButton
             held = mouse.pressed
-            if held:
-                Input.action_press(action_name)
-            else:
-                Input.action_release(action_name)
+            if action_name != &"":
+                if held:
+                    Input.action_press(action_name)
+                else:
+                    Input.action_release(action_name)
             queue_redraw()
             accept_event()
 
@@ -121,8 +125,8 @@ func _build_touch_controls() -> void:
     add_child(_touch_root)
     var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 
-    _add_button("LEFT", &"steer_left", Vector2(34.0, viewport_size.y - 142.0), Vector2(82.0, 82.0))
-    _add_button("RIGHT", &"steer_right", Vector2(124.0, viewport_size.y - 142.0), Vector2(82.0, 82.0))
+    _left_button = _add_button("LEFT", &"steer_left", Vector2(34.0, viewport_size.y - 142.0), Vector2(82.0, 82.0))
+    _right_button = _add_button("RIGHT", &"steer_right", Vector2(124.0, viewport_size.y - 142.0), Vector2(82.0, 82.0))
     _add_button("GAS", &"throttle", Vector2(viewport_size.x - 218.0, viewport_size.y - 154.0), Vector2(92.0, 92.0))
     _add_button("BRAKE", &"brake", Vector2(viewport_size.x - 112.0, viewport_size.y - 154.0), Vector2(92.0, 92.0))
     _add_button("GEAR +", &"gear_up", Vector2(viewport_size.x - 118.0, viewport_size.y - 264.0), Vector2(78.0, 64.0))
@@ -131,13 +135,14 @@ func _build_touch_controls() -> void:
     _add_button("HITCH", &"uncouple_trailer", Vector2(viewport_size.x - 190.0, 24.0), Vector2(76.0, 58.0))
     _add_mode_button(viewport_size)
 
-func _add_button(caption: String, action: StringName, button_position: Vector2, button_size: Vector2) -> void:
+func _add_button(caption: String, action: StringName, button_position: Vector2, button_size: Vector2) -> TouchActionButton:
     var button := TouchActionButton.new()
     button.caption = caption
     button.action_name = action
     button.position = button_position
     button.size = button_size
     _touch_root.add_child(button)
+    return button
 
 func _add_mode_button(viewport_size: Vector2) -> void:
     var button := TouchActionButton.new()
@@ -160,6 +165,16 @@ func _cycle_steering_mode() -> void:
         _truck.set_steering_mode(_steering_mode)
     if _steering_pad != null:
         _steering_pad.visible = _steering_mode == 2
+    if _left_button != null:
+        _left_button.visible = _steering_mode == 0
+    if _right_button != null:
+        _right_button.visible = _steering_mode == 0
+    if _steering_mode == 2 and _steering_pad == null:
+        var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+        _steering_pad = TouchSteeringZone.new()
+        _steering_pad.position = Vector2(28.0, viewport_size.y - 218.0)
+        _steering_pad.size = Vector2(190.0, 190.0)
+        _touch_root.add_child(_steering_pad)
 
 func _on_telemetry(speed_kmh: float, rpm: float, gear_text: String) -> void:
     speed_label.text = "SPEED  %03d km/h" % roundi(speed_kmh)
