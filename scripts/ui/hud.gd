@@ -15,9 +15,9 @@ extends CanvasLayer
 var _truck: PhaseOneTruck
 var _jobs: PhaseOneJobManager
 var _touch_root: Control
-var _steering_pad: TouchSteeringZone
-var _left_button: TouchActionButton
-var _right_button: TouchActionButton
+var _steering_pad: Control
+var _left_button: Control
+var _right_button: Control
 var _steering_mode: int = 0
 
 class TouchActionButton extends Control:
